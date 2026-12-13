@@ -40,7 +40,7 @@ final class Application
         $this->pdo = DatabaseConnection::create($config);
         $this->clock = new SystemClock();
         $this->hasher = new NativePasswordHasher();
-        $this->users = new PdoUserRepository($this->pdo);
+        $this->users = new PdoUserRepository($this->pdo, $this->clock);
         $this->session = new Session();
         $this->csrf = new Csrf($this->session);
         $this->view = new View($rootDir . '/templates', $this->csrf, $this->session);

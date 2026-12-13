@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use LaCochera\Identity\Domain\Role;
 use LaCochera\Identity\Infrastructure\InitialUsersSeeder;
 use LaCochera\Identity\Infrastructure\NativePasswordHasher;
-use LaCochera\Identity\Infrastructure\PdoUserRepository;
 use LaCochera\Shared\Infrastructure\Config;
 use LaCochera\Tests\Support\DatabaseTestCase;
 use LaCochera\Tests\Support\FixedClock;
@@ -24,7 +23,7 @@ final class InitialUsersTest extends DatabaseTestCase
     public function testCreatesTheFourInitialUsers(): void
     {
         $this->seeder($this->config)->seed();
-        $users = new PdoUserRepository($this->pdo);
+        $users = $this->userRepository();
 
         $alberto = $users->findByUsername('lc.alberto');
         self::assertSame(Role::Admin, $alberto->role);
@@ -49,7 +48,7 @@ final class InitialUsersTest extends DatabaseTestCase
         $this->seeder($this->config)->seed();
 
         self::assertSame(4, $this->rowCount('users'));
-        self::assertFalse((new PdoUserRepository($this->pdo))->findByUsername('lc.alberto')->mustChangePassword);
+        self::assertFalse(($this->userRepository())->findByUsername('lc.alberto')->mustChangePassword);
     }
 
     public function testFailsClearlyWhenTheInitialPasswordIsMissing(): void
