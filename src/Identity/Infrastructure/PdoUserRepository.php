@@ -35,6 +35,11 @@ final class PdoUserRepository implements UserRepository, PasswordStore, SessionI
         return $this->fetchOne('username = ?', $username);
     }
 
+    public function findByEmail(string $email): User
+    {
+        return $this->fetchOne('email = ?', $email);
+    }
+
     public function get(int $id): User
     {
         return $this->fetchOne('id = ?', $id);

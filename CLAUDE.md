@@ -45,4 +45,8 @@ Modules: `Identity` (done: login, password, sessions), `TimeTracking`, `Absences
 `main` = production, `develop` = staging. Short feature branches into `develop` by PR; `develop` into `main` by PR. Small commits, English messages.
 
 ## Status
-M1 done (skeleton, login, forced password change, roles, migrations, CI/CD). Next: M2 time tracking and audit, M3 absences, M4 calendar and admin panel, M5 exports, emails (first access / password reset links), backups, security review. Planned but not yet built: `auth_tokens` flows, TOTP (`users.totp_secret` is ready), privacy notice acceptance (`users.privacy_accepted_at` is ready).
+Iteration 1 is feature complete: M1 base and login, M2 time tracking and audit, M3 absences and balances, M4 calendar and admin panel, M5 exports (CSV/PDF), emails (absence notices, first-access and reset links), backups, privacy notice. Not built: TOTP (`users.totp_secret` is ready), audit authors shown by name (history shows the author id), employee-initiated correction requests (employees use "Registrar jornada pasada"; admins correct).
+
+Cross-module rules: `Identity` is the base module and may be imported by the others. `TimeTracking` never imports `Absences`; `Bootstrap/AbsenceBackedNonWorkingDays` adapts holidays and absences to its `NonWorkingDays` port. `Calendar` reads absences through its own `CalendarQueries`.
+
+Tests: `tests/Unit` (no DB, fakes in `tests/Support`), `tests/Integration` (MariaDB/MySQL via `TEST_DB_NAME`, drops all tables in that database), `tests/EndToEnd` (starts `php -S` against the test database), `tests/Architecture`.

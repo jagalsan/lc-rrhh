@@ -32,6 +32,16 @@ final class InMemoryUserDirectory implements UserRepository, UserAdministration
         throw new UserNotFoundException();
     }
 
+    public function findByEmail(string $email): User
+    {
+        foreach ($this->users as $user) {
+            if ($user->email === $email) {
+                return $user;
+            }
+        }
+        throw new UserNotFoundException();
+    }
+
     public function get(int $id): User
     {
         return $this->users[$id] ?? throw new UserNotFoundException();

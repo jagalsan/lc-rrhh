@@ -89,3 +89,5 @@ tfoot th, tfoot td { font-weight: 700; }
 .filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
 .filters .field { margin: 0; }
 @media (min-width: 700px) { .clock__choices { grid-template-columns: 1fr 1fr; } }
+
+.site-footer { text-align: center; padding: 1rem; font-size: var(--font-size-small); }

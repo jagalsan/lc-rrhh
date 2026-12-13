@@ -48,5 +48,6 @@
     <?php endforeach; ?>
     <?= $content ?>
 </main>
+<?php if ($user !== null) : ?><footer class="site-footer"><a href="/privacy">Aviso de privacidad</a></footer><?php endif; ?>
 </body>
 </html>

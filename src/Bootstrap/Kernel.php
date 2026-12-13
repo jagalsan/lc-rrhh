@@ -61,6 +61,10 @@ final class Kernel
         if ($user->mustChangePassword && $route->access !== Access::SignedInEvenIfPasswordChangeIsPending) {
             return Response::redirect('/password/change');
         }
+        $skipsPrivacyNotice = in_array($route->access, [Access::SignedInEvenIfPasswordChangeIsPending, Access::SignedInBeforePrivacyNotice], true);
+        if (!$user->hasAcceptedPrivacyNotice() && !$skipsPrivacyNotice) {
+            return Response::redirect('/privacy');
+        }
         if ($route->access === Access::Admin && !$user->isAdmin()) {
             return Response::text('No tienes permiso para ver esta página.', 403);
         }
@@ -90,6 +94,7 @@ final class Kernel
         $adminAbsences = $this->app->adminAbsenceController();
         $calendar = $this->app->calendarController();
         $people = $this->app->peopleController();
+        $access = $this->app->accessController();
         $requests = $this->app->adminRequestsController();
         $pending = Access::SignedInEvenIfPasswordChangeIsPending;
         $member = Access::SignedIn;
@@ -98,6 +103,14 @@ final class Kernel
         return [
             Route::guest('GET', '/login', $auth->showLogin(...)),
             Route::guest('POST', '/login', $auth->login(...)),
+            Route::guest('GET', '/forgot', $access->showForgot(...)),
+            Route::guest('POST', '/forgot', $access->forgot(...)),
+            Route::guest('GET', '/access/first', $access->showFirstAccess(...)),
+            Route::guest('POST', '/access/first', $access->firstAccess(...)),
+            Route::guest('GET', '/password/reset', $access->showReset(...)),
+            Route::guest('POST', '/password/reset', $access->reset(...)),
+            Route::signedIn('GET', '/privacy', Access::SignedInBeforePrivacyNotice, $access->showPrivacy(...)),
+            Route::signedIn('POST', '/privacy', Access::SignedInBeforePrivacyNotice, $access->acceptPrivacy(...)),
             Route::signedIn('POST', '/logout', $pending, $auth->logout(...)),
             Route::signedIn('GET', '/password/change', $pending, $auth->showChangePassword(...)),
             Route::signedIn('POST', '/password/change', $pending, $auth->changePassword(...)),
@@ -110,6 +123,7 @@ final class Kernel
             Route::signedIn('GET', '/time/past', $member, $time->showPast(...)),
             Route::signedIn('POST', '/time/past', $member, $time->savePast(...)),
             Route::signedIn('GET', '/time/entry', $member, $time->entry(...)),
+            Route::signedIn('GET', '/export', $member, $time->export(...)),
             Route::signedIn('GET', '/record', $member, $time->record(...)),
             Route::signedIn('GET', '/absences', $member, $absences->index(...)),
             Route::signedIn('GET', '/absences/new', $member, $absences->showForm(...)),
@@ -135,6 +149,8 @@ final class Kernel
             Route::signedIn('GET', '/admin/people', $admin, $people->index(...)),
             Route::signedIn('GET', '/admin/people/edit', $admin, $people->edit(...)),
             Route::signedIn('POST', '/admin/people', $admin, $people->save(...)),
+            Route::signedIn('POST', '/admin/people/first-access', $admin, $people->sendFirstAccess(...)),
+            Route::signedIn('POST', '/admin/people/reset-password', $admin, $people->resetPassword(...)),
         ];
     }
 

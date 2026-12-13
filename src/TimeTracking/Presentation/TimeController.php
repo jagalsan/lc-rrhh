@@ -17,11 +17,14 @@ use LaCochera\Shared\Presentation\Http\View;
 use LaCochera\TimeTracking\Application\ClockIn;
 use LaCochera\TimeTracking\Application\ClockOut;
 use LaCochera\TimeTracking\Application\EndBreak;
+use LaCochera\TimeTracking\Application\ExportTimeReport;
 use LaCochera\TimeTracking\Application\GetTimeSummary;
 use LaCochera\TimeTracking\Application\RegisterPastWorkday;
 use LaCochera\TimeTracking\Application\ReviewTimeEntries;
 use LaCochera\TimeTracking\Application\StartBreak;
 use LaCochera\TimeTracking\Domain\EntryMode;
+use LaCochera\TimeTracking\Infrastructure\CsvTimeReportWriter;
+use LaCochera\TimeTracking\Infrastructure\PdfTimeReportWriter;
 
 final class TimeController
 {
@@ -33,6 +36,7 @@ final class TimeController
         private readonly RegisterPastWorkday $registerPastWorkday,
         private readonly GetTimeSummary $summary,
         private readonly ReviewTimeEntries $review,
+        private readonly ExportTimeReport $export,
         private readonly Clock $clock,
         private readonly View $view,
         private readonly FormResponder $forms,
@@ -112,6 +116,27 @@ final class TimeController
         }
 
         return $this->view->render('time/entry', $detail, $user, 'Detalle del fichaje');
+    }
+
+    public function export(Request $request, User $user): Response
+    {
+        $writer = $request->query('format') === 'pdf' ? new PdfTimeReportWriter() : new CsvTimeReportWriter();
+        try {
+            $file = $this->export->execute(
+                $user,
+                $request->queryInt('user') ?? $user->id,
+                LocalDate::fromString($request->query('from')),
+                LocalDate::fromString($request->query('to')),
+                $writer,
+            );
+        } catch (DomainException $error) {
+            return $this->forms->failure($request, $error, '/time');
+        }
+
+        return new Response($file->content, 200, [
+            'Content-Type' => $file->contentType,
+            'Content-Disposition' => 'attachment; filename="' . $file->filename . '"',
+        ]);
     }
 
     private function anchor(Request $request): LocalDate

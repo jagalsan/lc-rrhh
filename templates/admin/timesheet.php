@@ -37,6 +37,6 @@ foreach ($people as $candidate) {
         <p class="notice"><?= $this->e($person->name) ?> no tiene activado el control horario: no se calculan horas esperadas ni incidencias.</p>
     <?php endif; ?>
     <?= $this->partial('time/_days', ['summary' => $summary, 'now' => $now, 'showExpected' => $person !== null && $person->tracksTime]) ?>
-    <p><a href="/admin/export?user=<?= (int) $personId ?>&amp;from=<?= $this->e($period->from->toString()) ?>&amp;to=<?= $this->e($period->to->toString()) ?>&amp;format=csv">Exportar CSV</a> ·
-       <a href="/admin/export?user=<?= (int) $personId ?>&amp;from=<?= $this->e($period->from->toString()) ?>&amp;to=<?= $this->e($period->to->toString()) ?>&amp;format=pdf">Exportar PDF</a></p>
+    <p><a href="/export?user=<?= (int) $personId ?>&amp;from=<?= $this->e($period->from->toString()) ?>&amp;to=<?= $this->e($period->to->toString()) ?>&amp;format=csv">Exportar CSV</a> ·
+       <a href="/export?user=<?= (int) $personId ?>&amp;from=<?= $this->e($period->from->toString()) ?>&amp;to=<?= $this->e($period->to->toString()) ?>&amp;format=pdf">Exportar PDF</a></p>
 </section>

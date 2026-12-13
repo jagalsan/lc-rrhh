@@ -6,6 +6,7 @@ namespace LaCochera\Identity\Presentation;
 
 use LaCochera\Identity\Application\ListUsers;
 use LaCochera\Identity\Application\SaveUser;
+use LaCochera\Identity\Application\SendAccessLink;
 use LaCochera\Identity\Domain\Relationship;
 use LaCochera\Identity\Domain\Role;
 use LaCochera\Identity\Domain\User;
@@ -22,6 +23,7 @@ final class PeopleController
     public function __construct(
         private readonly ListUsers $people,
         private readonly SaveUser $saveUser,
+        private readonly SendAccessLink $accessLinks,
         private readonly View $view,
         private readonly FormResponder $forms,
     ) {
@@ -60,6 +62,30 @@ final class PeopleController
         }
 
         return $this->forms->success('Persona guardada.', '/admin/people');
+    }
+
+    public function sendFirstAccess(Request $request, User $user): Response
+    {
+        return $this->sendLink($request, fn (int $id) => $this->accessLinks->sendFirstAccessLink($user, $id), 'Enlace de primer acceso enviado. Caduca a los 7 días.');
+    }
+
+    public function resetPassword(Request $request, User $user): Response
+    {
+        return $this->sendLink($request, fn (int $id) => $this->accessLinks->resetPasswordForUser($user, $id), 'Sesiones cerradas y enlace enviado para elegir una contraseña nueva.');
+    }
+
+    /** @param callable(int): void $send */
+    private function sendLink(Request $request, callable $send, string $success): Response
+    {
+        $id = $request->inputInt('id') ?? 0;
+        $back = '/admin/people/edit?id=' . $id;
+        try {
+            $send($id);
+        } catch (DomainException $error) {
+            return $this->forms->failure($request, $error, $back);
+        }
+
+        return $this->forms->success($success, $back);
     }
 
     private function profile(Request $request): UserProfile

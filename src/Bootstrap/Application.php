@@ -16,7 +16,7 @@ use LaCochera\Absences\Application\ManageHolidays;
 use LaCochera\Absences\Application\RecordAbsenceForUser;
 use LaCochera\Absences\Application\RequestAbsence;
 use LaCochera\Absences\Application\ResolveAbsenceCancellation;
-use LaCochera\Absences\Infrastructure\NullAbsenceNotifier;
+use LaCochera\Absences\Infrastructure\MailAbsenceNotifier;
 use LaCochera\Absences\Infrastructure\PdoAbsenceRepository;
 use LaCochera\Absences\Infrastructure\PdoAbsenceTypeRepository;
 use LaCochera\Absences\Infrastructure\PdoHolidayRepository;
@@ -25,19 +25,31 @@ use LaCochera\Absences\Presentation\AdminAbsenceController;
 use LaCochera\Calendar\Application\GetTeamCalendar;
 use LaCochera\Calendar\Infrastructure\PdoCalendarQueries;
 use LaCochera\Calendar\Presentation\CalendarController;
+use LaCochera\Identity\Application\AcceptPrivacyNotice;
 use LaCochera\Identity\Application\ChangePassword;
 use LaCochera\Identity\Application\ListUsers;
 use LaCochera\Identity\Application\LogIn;
+use LaCochera\Identity\Application\RequestPasswordReset;
 use LaCochera\Identity\Application\SaveUser;
+use LaCochera\Identity\Application\SendAccessLink;
+use LaCochera\Identity\Application\SetPasswordFromToken;
 use LaCochera\Identity\Infrastructure\InitialUsersSeeder;
+use LaCochera\Identity\Infrastructure\MailAccessLinkNotifier;
 use LaCochera\Identity\Infrastructure\NativePasswordHasher;
+use LaCochera\Identity\Infrastructure\PdoAuthTokens;
 use LaCochera\Identity\Infrastructure\PdoLoginAttemptLog;
 use LaCochera\Identity\Infrastructure\PdoUserRepository;
+use LaCochera\Identity\Infrastructure\RandomTokenGenerator;
+use LaCochera\Identity\Presentation\AccessController;
 use LaCochera\Identity\Presentation\AuthController;
 use LaCochera\Identity\Presentation\PeopleController;
 use LaCochera\Identity\Presentation\SessionAuthenticator;
+use LaCochera\Shared\Domain\Mailer;
 use LaCochera\Shared\Infrastructure\Config;
 use LaCochera\Shared\Infrastructure\DatabaseConnection;
+use LaCochera\Shared\Infrastructure\Mail\FileMailer;
+use LaCochera\Shared\Infrastructure\Mail\LoggingMailer;
+use LaCochera\Shared\Infrastructure\Mail\PhpMailerMailer;
 use LaCochera\Shared\Infrastructure\Migration\MigrationRunner;
 use LaCochera\Shared\Infrastructure\PdoTransaction;
 use LaCochera\Shared\Infrastructure\SystemClock;
@@ -54,6 +66,7 @@ use LaCochera\TimeTracking\Application\ClockOut;
 use LaCochera\TimeTracking\Application\CorrectTimeEntry;
 use LaCochera\TimeTracking\Application\DecideTimeEntry;
 use LaCochera\TimeTracking\Application\EndBreak;
+use LaCochera\TimeTracking\Application\ExportTimeReport;
 use LaCochera\TimeTracking\Application\GetClockStatus;
 use LaCochera\TimeTracking\Application\GetTimeSummary;
 use LaCochera\TimeTracking\Application\ListTimeIncidents;
@@ -78,7 +91,9 @@ final class Application
     private readonly PdoAbsenceRepository $absences;
     private readonly PdoAbsenceTypeRepository $absenceTypes;
     private readonly PdoHolidayRepository $holidays;
-    private readonly NullAbsenceNotifier $absenceNotifier;
+    private readonly MailAbsenceNotifier $absenceNotifier;
+    private readonly Mailer $mailer;
+    private readonly PdoAuthTokens $authTokens;
     private readonly AbsenceBackedNonWorkingDays $nonWorkingDays;
     private readonly Session $session;
     private readonly Csrf $csrf;
@@ -97,7 +112,9 @@ final class Application
         $this->absences = new PdoAbsenceRepository($this->pdo);
         $this->absenceTypes = new PdoAbsenceTypeRepository($this->pdo);
         $this->holidays = new PdoHolidayRepository($this->pdo);
-        $this->absenceNotifier = new NullAbsenceNotifier();
+        $this->mailer = $this->createMailer();
+        $this->authTokens = new PdoAuthTokens($this->pdo);
+        $this->absenceNotifier = new MailAbsenceNotifier($this->mailer, $this->users, $this->users, $this->absenceTypes, $this->baseUrl());
         $this->nonWorkingDays = new AbsenceBackedNonWorkingDays($this->holidays, $this->absences);
         $this->session = new Session();
         $this->csrf = new Csrf($this->session);
@@ -147,6 +164,18 @@ final class Application
         );
     }
 
+    public function accessController(): AccessController
+    {
+        return new AccessController(
+            new RequestPasswordReset($this->users, $this->authTokens, new RandomTokenGenerator(), $this->accessLinkNotifier(), new PdoLoginAttemptLog($this->pdo), $this->clock),
+            new SetPasswordFromToken($this->authTokens, $this->users, $this->hasher, $this->clock),
+            new AcceptPrivacyNotice($this->users, $this->clock),
+            $this->view,
+            $this->forms,
+            $this->session,
+        );
+    }
+
     public function homeController(): HomeController
     {
         return new HomeController(
@@ -172,6 +201,7 @@ final class Application
             new RegisterPastWorkday($this->timeEntries, $writer, $this->clock),
             $this->getTimeSummary(),
             $this->reviewTimeEntries(),
+            new ExportTimeReport($this->users, $this->timeEntries, $this->clock),
             $this->clock,
             $this->view,
             $this->forms,
@@ -238,7 +268,9 @@ final class Application
 
     public function peopleController(): PeopleController
     {
-        return new PeopleController(new ListUsers($this->users), new SaveUser($this->users), $this->view, $this->forms);
+        $links = new SendAccessLink($this->users, $this->authTokens, new RandomTokenGenerator(), $this->accessLinkNotifier(), $this->users, $this->clock);
+
+        return new PeopleController(new ListUsers($this->users), new SaveUser($this->users), $links, $this->view, $this->forms);
     }
 
     public function adminRequestsController(): AdminRequestsController
@@ -257,6 +289,25 @@ final class Application
             },
             $this->config->get('MIGRATE_TOKEN'),
         );
+    }
+
+    private function accessLinkNotifier(): MailAccessLinkNotifier
+    {
+        return new MailAccessLinkNotifier($this->mailer, $this->baseUrl());
+    }
+
+    private function baseUrl(): string
+    {
+        return rtrim($this->config->get('APP_URL'), '/');
+    }
+
+    private function createMailer(): Mailer
+    {
+        if ($this->config->isLocal() && $this->config->get('MAIL_HOST') === '') {
+            return new FileMailer($this->rootDir . '/storage/logs/mail.log');
+        }
+
+        return new LoggingMailer(new PhpMailerMailer($this->config), $this->pdo, $this->clock);
     }
 
     private function entryWriter(): AuditedEntryWriter
