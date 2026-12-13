@@ -60,47 +60,62 @@ jobs:
           extensions: pdo_mysql, sodium
       - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" -t ed25519 "$SSH_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          actual="$(ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2}')"
+          if [ "$actual" != "$SSH_HOST_FINGERPRINT" ]; then
+            echo "SSH host key does not match the expected fingerprint" >&2
+            exit 1
+          fi
+
       - name: Upload application (everything except public/)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
-          local-dir: ./
-          server-dir: ${{ secrets.FTP_APP_DIR }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .env
-            .env.*
-            .claude/**
-            .github/**
-            .phpunit.cache/**
-            coverage/**
-            docs/**
-            node_modules/**
-            public/**
-            storage/backups/**
-            storage/logs/**
-            tests/**
-            tools/**
-            CLAUDE.md
-            phpstan.neon
-            phpunit.xml
-            .php-cs-fixer.dist.php
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_APP_DIR: ${{ secrets.SSH_APP_DIR }}
+        run: |
+          rsync -rlz --chmod=D755,F644 \
+            -e "ssh -p $SSH_PORT -i $HOME/.ssh/deploy_key -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o StrictHostKeyChecking=yes" \
+            --exclude='**/.git*' \
+            --exclude='/.env' \
+            --exclude='/.env.*' \
+            --exclude='/.claude/' \
+            --exclude='/.github/' \
+            --exclude='/.phpunit.cache/' \
+            --exclude='/coverage/' \
+            --exclude='/docs/' \
+            --exclude='/node_modules/' \
+            --exclude='/public/' \
+            --exclude='/storage/backups/' \
+            --exclude='/storage/logs/' \
+            --exclude='/tests/' \
+            --exclude='/tools/' \
+            --exclude='/CLAUDE.md' \
+            --exclude='/phpstan.neon' \
+            --exclude='/phpunit.xml' \
+            --exclude='/.php-cs-fixer.dist.php' \
+            ./ "$SSH_USER@$SSH_HOST:$SSH_APP_DIR"
 
       - name: Upload public/ to the web root
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
-          local-dir: ./public/
-          server-dir: ${{ secrets.FTP_PUBLIC_DIR }}
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PUBLIC_DIR: ${{ secrets.SSH_PUBLIC_DIR }}
+        run: |
+          rsync -rlz --chmod=D755,F644 \
+            -e "ssh -p $SSH_PORT -i $HOME/.ssh/deploy_key -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o StrictHostKeyChecking=yes" \
+            ./public/ "$SSH_USER@$SSH_HOST:$SSH_PUBLIC_DIR"
 
       - name: Run migrations
         env:
