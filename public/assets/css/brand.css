@@ -1,0 +1,28 @@
+/* Brand tokens extracted from https://lacocherastudio.com (Elementor global kit post-5.css and post-10.css). */
+@font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url("../fonts/dm-sans-400.ttf") format("truetype"); }
+@font-face { font-family: "DM Sans"; font-weight: 500; font-display: swap; src: url("../fonts/dm-sans-500.ttf") format("truetype"); }
+@font-face { font-family: "DM Sans"; font-weight: 600; font-display: swap; src: url("../fonts/dm-sans-600.ttf") format("truetype"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-display: swap; src: url("../fonts/dm-sans-700.ttf") format("truetype"); }
+
+:root {
+    --color-accent: #ff3d00;
+    --color-primary: #982000;
+    --color-primary-hover: #cf4408;
+    --color-secondary: #3ed181;
+    --color-ink: #000000;
+    --color-ink-soft: #1c1c1c;
+    --color-surface: #ffffff;
+    --color-surface-muted: #eeeeee;
+    --color-border: #d9d9d9;
+    --color-error: #982000;
+    --color-success-bg: #e3f7ec;
+
+    --font-family: "DM Sans", system-ui, sans-serif;
+    --font-size-base: 1rem;
+    --font-size-small: 0.875rem;
+    --font-size-title: 1.875rem;
+
+    --radius-card: 14px;
+    --radius-field: 8px;
+    --radius-button: 999px;
+}

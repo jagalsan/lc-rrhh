@@ -1,0 +1,112 @@
+name: Quality and deploy
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Lint, static analysis and tests
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: lc_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: lc_test
+      TEST_DB_NAME: lc_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, sodium
+          coverage: pcov
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer lint:syntax
+      - run: composer format:check
+      - run: composer analyse
+      - run: vendor/bin/phpunit --coverage-clover coverage/clover.xml
+      - run: php tools/check-coverage.php coverage/clover.xml
+
+  deploy:
+    name: Deploy
+    needs: quality
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: pdo_mysql, sodium
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Upload application (everything except public/)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
+          server-dir: ${{ secrets.FTP_APP_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .env
+            .env.*
+            .claude/**
+            .github/**
+            .phpunit.cache/**
+            coverage/**
+            docs/**
+            node_modules/**
+            public/**
+            storage/backups/**
+            storage/logs/**
+            tests/**
+            tools/**
+            CLAUDE.md
+            phpstan.neon
+            phpunit.xml
+            .php-cs-fixer.dist.php
+
+      - name: Upload public/ to the web root
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./public/
+          server-dir: ${{ secrets.FTP_PUBLIC_DIR }}
+
+      - name: Run migrations
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          MIGRATE_TOKEN: ${{ secrets.MIGRATE_TOKEN }}
+          ADMIN_INITIAL_PASSWORD: ${{ secrets.ADMIN_INITIAL_PASSWORD }}
+        run: |
+          curl --fail-with-body --silent --show-error --request POST \
+            --header "X-Migrate-Token: ${MIGRATE_TOKEN}" \
+            --data-urlencode "admin_initial_password=${ADMIN_INITIAL_PASSWORD}" \
+            "${APP_URL}/_migrate"
