@@ -50,7 +50,7 @@ PHP-CS-Fixer (`@PSR12`) instead of Pint, because Pint 1.2x needs PHP 8.3 while `
 `absence_types.hidden_from_peers` marks sensitive types. Employees see "Ausente" and a neutral colour for other people's absences of those types; the type filter of the calendar also cannot be used to find them. Admins and the owner see everything.
 
 ## D15. Time entries
-Every clock event, approval and correction writes an audit line in the same transaction (`AuditedEntryWriter`). Employees cannot edit entries: omissions go through "Registrar jornada pasada" (status `pending_approval`, no effect on totals until approved) and admins correct existing entries with a mandatory reason. Open entries over 16 hours are flagged, never closed automatically.
+Every clock event, approval and correction writes an audit line in the same transaction (`AuditedEntryWriter`). Employees cannot edit entries: they propose a correction (`time_entry_corrections`, applied only when an admin approves, audited with the employee reason) and omissions go through "Registrar jornada pasada" (status `pending_approval`, no effect on totals until approved) and admins correct existing entries with a mandatory reason. Open entries over 16 hours are flagged, never closed automatically.
 
 ## D16. Auth links
 Tokens are 32 random bytes in hex, stored as SHA-256. Resending a first-access link or an admin reset marks earlier unused tokens as used, so only the newest works. Who sent a link and when is kept in `auth_tokens.created_by/created_at` and `email_log`; tokens and passwords are never logged. Password-reset requests are limited to 3 per 15 minutes per account and always answer the same text.

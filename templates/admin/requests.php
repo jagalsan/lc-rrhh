@@ -34,6 +34,26 @@
     <?php endforeach; ?>
     <?php if ($absences === []) : ?><p>No hay ausencias esperando. Todo el mundo sabe cuándo se va de vacaciones.</p><?php endif; ?>
 
+    <h2>Correcciones de fichajes</h2>
+    <?php foreach ($corrections as $correction) : ?>
+        <article class="request">
+            <h3><?= $this->e($names[$correction->requestedBy] ?? 'Persona') ?> pide corregir un fichaje</h3>
+            <p>Propone: <?= $this->e($this->time($correction->proposedStart)) ?>–<?= $this->e($this->time($correction->proposedEnd)) ?> del <?= $this->e($correction->proposedStart->format('d/m/Y')) ?>
+                · pausa <?= (int) $correction->proposedBreakMinutes ?> min · <?= $this->e($this->label($correction->proposedMode)) ?><br>
+                Motivo: <?= $this->e($correction->reason) ?></p>
+            <form method="post" action="/admin/time/correction/decide" class="inline-form">
+                <?= $this->csrfField() ?>
+                <input type="hidden" name="id" value="<?= (int) $correction->id ?>">
+                <label for="note-c-<?= (int) $correction->id ?>">Nota</label>
+                <input id="note-c-<?= (int) $correction->id ?>" name="note" type="text">
+                <button class="button" name="decision" value="approve" type="submit">Aprobar</button>
+                <button class="button button--outline" name="decision" value="reject" type="submit">Rechazar</button>
+                <a href="/time/entry?id=<?= (int) $correction->entryId ?>">Ver fichaje</a>
+            </form>
+        </article>
+    <?php endforeach; ?>
+    <?php if ($corrections === []) : ?><p>Ninguna corrección pendiente.</p><?php endif; ?>
+
     <h2>Jornadas registradas a posteriori</h2>
     <?php foreach ($entries as $entry) : ?>
         <article class="request">

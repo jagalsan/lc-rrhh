@@ -16,6 +16,7 @@ use LaCochera\Shared\Presentation\Http\Response;
 use LaCochera\Shared\Presentation\Http\View;
 use LaCochera\TimeTracking\Application\ClockIn;
 use LaCochera\TimeTracking\Application\ClockOut;
+use LaCochera\TimeTracking\Application\CorrectionRequests;
 use LaCochera\TimeTracking\Application\EndBreak;
 use LaCochera\TimeTracking\Application\ExportTimeReport;
 use LaCochera\TimeTracking\Application\GetTimeSummary;
@@ -37,6 +38,7 @@ final class TimeController
         private readonly GetTimeSummary $summary,
         private readonly ReviewTimeEntries $review,
         private readonly ExportTimeReport $export,
+        private readonly CorrectionRequests $corrections,
         private readonly Clock $clock,
         private readonly View $view,
         private readonly FormResponder $forms,
@@ -116,6 +118,27 @@ final class TimeController
         }
 
         return $this->view->render('time/entry', $detail, $user, 'Detalle del fichaje');
+    }
+
+    public function requestCorrection(Request $request, User $user): Response
+    {
+        $id = $request->inputInt('id') ?? 0;
+        try {
+            $this->corrections->request(
+                $user,
+                $id,
+                LocalDate::fromString($request->input('date')),
+                $request->input('start'),
+                $request->input('end'),
+                max(0, (int) $request->input('break_minutes')),
+                EntryMode::tryFrom($request->input('mode')) ?? EntryMode::Office,
+                $request->input('reason'),
+            );
+        } catch (DomainException $error) {
+            return $this->forms->failure($request, $error, '/time/entry?id=' . $id);
+        }
+
+        return $this->forms->success('Petición enviada. Un admin la revisará y el fichaje no cambia hasta entonces.', '/time/entry?id=' . $id);
     }
 
     public function export(Request $request, User $user): Response

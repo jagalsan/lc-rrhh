@@ -26,6 +26,7 @@ use LaCochera\Tests\Support\FixedClock;
 use LaCochera\Tests\Support\FixedHolidays;
 use LaCochera\Tests\Support\InMemoryAbsences;
 use LaCochera\Tests\Support\InMemoryAbsenceTypes;
+use LaCochera\Tests\Support\InMemoryCorrections;
 use LaCochera\Tests\Support\InMemoryTimeQueries;
 use LaCochera\Tests\Support\InMemoryTimeTracking;
 use LaCochera\Tests\Support\InMemoryUserDirectory;
@@ -113,7 +114,7 @@ final class QueryUseCasesTest extends TestCase
         $queries = new InMemoryTimeQueries();
         $entry = $store->add(TimeEntry::manual(2, $this->at('2027-03-09 09:00'), $this->at('2027-03-09 17:00'), 0, EntryMode::Office, 'x'));
         $queries->entries[] = $entry;
-        $review = new ReviewTimeEntries($store, $queries, $store);
+        $review = new ReviewTimeEntries($store, $queries, $store, $this->users, new InMemoryCorrections());
 
         self::assertCount(1, $review->pending($this->users->get(1)));
         self::assertSame(1, $review->ownRecord($this->users->get(2), 1)['total']);

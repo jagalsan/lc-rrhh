@@ -15,6 +15,7 @@ use LaCochera\Shared\Presentation\Http\FormResponder;
 use LaCochera\Shared\Presentation\Http\Request;
 use LaCochera\Shared\Presentation\Http\Response;
 use LaCochera\Shared\Presentation\Http\View;
+use LaCochera\TimeTracking\Application\CorrectionRequests;
 use LaCochera\TimeTracking\Application\CorrectTimeEntry;
 use LaCochera\TimeTracking\Application\DecideTimeEntry;
 use LaCochera\TimeTracking\Application\GetTimeSummary;
@@ -26,6 +27,7 @@ final class AdminTimeController
     public function __construct(
         private readonly DecideTimeEntry $decide,
         private readonly CorrectTimeEntry $correct,
+        private readonly CorrectionRequests $corrections,
         private readonly GetTimeSummary $summary,
         private readonly ListTimeIncidents $incidents,
         private readonly ListUsers $people,
@@ -59,6 +61,20 @@ final class AdminTimeController
             $request->input('decision') === 'approve'
                 ? $this->decide->approve($user, $id, $request->input('note'))
                 : $this->decide->reject($user, $id, $request->input('note'));
+        } catch (DomainException $error) {
+            return $this->forms->failure($request, $error, '/admin/requests');
+        }
+
+        return $this->forms->success('Hecho. Queda anotado en la auditoría.', '/admin/requests');
+    }
+
+    public function decideCorrection(Request $request, User $user): Response
+    {
+        $id = $request->inputInt('id') ?? 0;
+        try {
+            $request->input('decision') === 'approve'
+                ? $this->corrections->approve($user, $id, $request->input('note'))
+                : $this->corrections->reject($user, $id, $request->input('note'));
         } catch (DomainException $error) {
             return $this->forms->failure($request, $error, '/admin/requests');
         }

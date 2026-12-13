@@ -43,6 +43,7 @@ final class Labels
             AuditAction::Approve => 'Aprobación',
             AuditAction::Reject => 'Rechazo',
             AuditAction::Correct => 'Corrección',
+            AuditAction::CorrectionRejected => 'Corrección rechazada',
             IncidentType::MissingEntry => 'Sin fichaje',
             IncidentType::OpenTooLong => 'Jornada abierta',
             IncidentType::LongDay => 'Jornada larga',

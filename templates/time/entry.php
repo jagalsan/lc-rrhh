@@ -25,6 +25,40 @@ $describe = static function (?array $values) use ($fieldNames): string {
         <?php if ($entry->note !== '') : ?><br>Motivo: <?= $this->e($entry->note) ?><?php endif; ?></p>
 </section>
 
+<?php if (!$user->isAdmin() && $entry->userId === $user->id && !$entry->isOpen()) : ?>
+<section class="card">
+    <h2>Pedir una corrección</h2>
+    <?php if ($correctionPending) : ?>
+        <p class="notice">Ya hay una petición de corrección pendiente para este fichaje.</p>
+    <?php else : ?>
+        <p>¿Algo no cuadra? Propón los valores correctos y explica el motivo. El fichaje no cambia hasta que un admin lo apruebe.</p>
+        <form method="post" action="/time/correction">
+            <?= $this->csrfField() ?>
+            <input type="hidden" name="id" value="<?= (int) $entry->id ?>">
+            <div class="field"><label for="c-date">Fecha</label>
+                <input id="c-date" name="date" type="date" value="<?= $this->e($this->old('date', $entry->workDate->toString())) ?>" required></div>
+            <div class="field-row">
+                <div class="field"><label for="c-start">Inicio</label>
+                    <input id="c-start" name="start" type="time" value="<?= $this->e($this->old('start', $entry->startedAt->format('H:i'))) ?>" required></div>
+                <div class="field"><label for="c-end">Fin</label>
+                    <input id="c-end" name="end" type="time" value="<?= $this->e($this->old('end', $entry->endedAt?->format('H:i') ?? '')) ?>" required></div>
+            </div>
+            <div class="field"><label for="c-break">Pausa (minutos)</label>
+                <input id="c-break" name="break_minutes" type="number" min="0" value="<?= $this->e($this->old('break_minutes', (string) $entry->breakMinutes)) ?>"></div>
+            <div class="field"><label for="c-mode">Modalidad</label>
+                <select id="c-mode" name="mode">
+                    <?php foreach (\LaCochera\TimeTracking\Domain\EntryMode::cases() as $mode) : ?>
+                        <option value="<?= $this->e($mode->value) ?>"<?= $this->flag($this->old('mode', $entry->mode->value) === $mode->value, ' selected') ?>><?= $this->e($this->label($mode)) ?></option>
+                    <?php endforeach; ?>
+                </select></div>
+            <div class="field"><label for="c-reason">Motivo (obligatorio)</label>
+                <textarea id="c-reason" name="reason" rows="2" required><?= $this->e($this->old('reason')) ?></textarea></div>
+            <button class="button" type="submit">Enviar petición</button>
+        </form>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
+
 <?php if ($user->isAdmin()) : ?>
 <section class="card">
     <h2>Corregir fichaje</h2>
@@ -60,7 +94,7 @@ $describe = static function (?array $values) use ($fieldNames): string {
     <ol class="audit">
         <?php foreach ($history as $line) : ?>
             <li>
-                <strong><?= $this->e($this->label($line->action)) ?></strong> · <?= $this->e($this->dateTime($line->changedAt)) ?> · autor n.º <?= (int) $line->changedBy ?>
+                <strong><?= $this->e($this->label($line->action)) ?></strong> · <?= $this->e($this->dateTime($line->changedAt)) ?> · por <?= $this->e($authors[$line->changedBy] ?? 'Persona desconocida') ?>
                 <br><span class="muted">Motivo: <?= $this->e($line->reason) ?></span>
                 <?php if ($line->old !== null) : ?><br><span class="muted">Antes: <?= $this->e($describe($line->old)) ?></span><?php endif; ?>
                 <br><span class="muted">Después: <?= $this->e($describe($line->new)) ?></span>

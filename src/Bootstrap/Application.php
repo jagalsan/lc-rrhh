@@ -63,6 +63,7 @@ use LaCochera\Shared\Presentation\MigrateController;
 use LaCochera\TimeTracking\Application\AuditedEntryWriter;
 use LaCochera\TimeTracking\Application\ClockIn;
 use LaCochera\TimeTracking\Application\ClockOut;
+use LaCochera\TimeTracking\Application\CorrectionRequests;
 use LaCochera\TimeTracking\Application\CorrectTimeEntry;
 use LaCochera\TimeTracking\Application\DecideTimeEntry;
 use LaCochera\TimeTracking\Application\EndBreak;
@@ -74,6 +75,7 @@ use LaCochera\TimeTracking\Application\RegisterPastWorkday;
 use LaCochera\TimeTracking\Application\ReviewTimeEntries;
 use LaCochera\TimeTracking\Application\StartBreak;
 use LaCochera\TimeTracking\Infrastructure\PdoAuditLog;
+use LaCochera\TimeTracking\Infrastructure\PdoCorrectionRepository;
 use LaCochera\TimeTracking\Infrastructure\PdoTimeEntryRepository;
 use LaCochera\TimeTracking\Presentation\AdminTimeController;
 use LaCochera\TimeTracking\Presentation\TimeController;
@@ -88,6 +90,7 @@ final class Application
     private readonly PdoUserRepository $users;
     private readonly PdoTimeEntryRepository $timeEntries;
     private readonly PdoAuditLog $audit;
+    private readonly PdoCorrectionRepository $correctionRepository;
     private readonly PdoAbsenceRepository $absences;
     private readonly PdoAbsenceTypeRepository $absenceTypes;
     private readonly PdoHolidayRepository $holidays;
@@ -109,6 +112,7 @@ final class Application
         $this->users = new PdoUserRepository($this->pdo, $this->clock);
         $this->timeEntries = new PdoTimeEntryRepository($this->pdo);
         $this->audit = new PdoAuditLog($this->pdo);
+        $this->correctionRepository = new PdoCorrectionRepository($this->pdo);
         $this->absences = new PdoAbsenceRepository($this->pdo);
         $this->absenceTypes = new PdoAbsenceTypeRepository($this->pdo);
         $this->holidays = new PdoHolidayRepository($this->pdo);
@@ -184,6 +188,7 @@ final class Application
             new GetVacationBalance($this->absenceTypes, $this->absences),
             $this->listAbsences(),
             $this->reviewTimeEntries(),
+            $this->correctionRequests(),
             $this->clock,
             $this->view,
         );
@@ -202,6 +207,7 @@ final class Application
             $this->getTimeSummary(),
             $this->reviewTimeEntries(),
             new ExportTimeReport($this->users, $this->timeEntries, $this->clock),
+            $this->correctionRequests(),
             $this->clock,
             $this->view,
             $this->forms,
@@ -215,6 +221,7 @@ final class Application
         return new AdminTimeController(
             new DecideTimeEntry($this->timeEntries, $writer, $this->clock),
             new CorrectTimeEntry($this->timeEntries, $writer, $this->clock),
+            $this->correctionRequests(),
             $this->getTimeSummary(),
             new ListTimeIncidents($this->users, $this->timeEntries, $this->nonWorkingDays, $this->clock),
             new ListUsers($this->users),
@@ -275,7 +282,7 @@ final class Application
 
     public function adminRequestsController(): AdminRequestsController
     {
-        return new AdminRequestsController($this->listAbsences(), $this->reviewTimeEntries(), new ListUsers($this->users), $this->view);
+        return new AdminRequestsController($this->listAbsences(), $this->reviewTimeEntries(), $this->correctionRequests(), new ListUsers($this->users), $this->view);
     }
 
     public function migrateController(): MigrateController
@@ -315,6 +322,11 @@ final class Application
         return new AuditedEntryWriter($this->timeEntries, $this->audit, new PdoTransaction($this->pdo));
     }
 
+    private function correctionRequests(): CorrectionRequests
+    {
+        return new CorrectionRequests($this->timeEntries, $this->correctionRepository, $this->entryWriter(), $this->audit, $this->clock);
+    }
+
     private function getClockStatus(): GetClockStatus
     {
         return new GetClockStatus($this->timeEntries, $this->clock);
@@ -327,7 +339,7 @@ final class Application
 
     private function reviewTimeEntries(): ReviewTimeEntries
     {
-        return new ReviewTimeEntries($this->timeEntries, $this->timeEntries, $this->audit);
+        return new ReviewTimeEntries($this->timeEntries, $this->timeEntries, $this->audit, $this->users, $this->correctionRepository);
     }
 
     private function listAbsences(): ListAbsences

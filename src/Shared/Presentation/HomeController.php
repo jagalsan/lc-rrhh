@@ -13,6 +13,7 @@ use LaCochera\Shared\Domain\Period;
 use LaCochera\Shared\Presentation\Http\Request;
 use LaCochera\Shared\Presentation\Http\Response;
 use LaCochera\Shared\Presentation\Http\View;
+use LaCochera\TimeTracking\Application\CorrectionRequests;
 use LaCochera\TimeTracking\Application\GetClockStatus;
 use LaCochera\TimeTracking\Application\GetTimeSummary;
 use LaCochera\TimeTracking\Application\ReviewTimeEntries;
@@ -25,6 +26,7 @@ final class HomeController
         private readonly GetVacationBalance $balance,
         private readonly ListAbsences $absences,
         private readonly ReviewTimeEntries $timeEntries,
+        private readonly CorrectionRequests $corrections,
         private readonly Clock $clock,
         private readonly View $view,
     ) {
@@ -44,7 +46,7 @@ final class HomeController
             'weekSummary' => $this->summary->execute($user, $user->id, $week->from, $week->to),
             'monthSummary' => $this->summary->execute($user, $user->id, $month->from, $month->to),
             'balance' => $this->balance->execute($user, $today->year()),
-            'pendingRequests' => $user->isAdmin() ? count($this->absences->awaitingDecision($user)) + count($this->timeEntries->pending($user)) : 0,
+            'pendingRequests' => $user->isAdmin() ? count($this->absences->awaitingDecision($user)) + count($this->timeEntries->pending($user)) + count($this->corrections->pending($user)) : 0,
         ], $user, 'Inicio');
     }
 }

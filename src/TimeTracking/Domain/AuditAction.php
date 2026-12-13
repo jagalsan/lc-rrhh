@@ -14,4 +14,5 @@ enum AuditAction: string
     case Approve = 'approve';
     case Reject = 'reject';
     case Correct = 'correct';
+    case CorrectionRejected = 'correction_rejected';
 }

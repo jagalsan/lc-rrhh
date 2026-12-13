@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace LaCochera\TimeTracking\Application;
 
 use LaCochera\Identity\Domain\User;
+use LaCochera\Identity\Domain\UserRepository;
 use LaCochera\Shared\Domain\NotAuthorizedException;
 use LaCochera\TimeTracking\Domain\AuditLog;
 use LaCochera\TimeTracking\Domain\AuditRecord;
+use LaCochera\TimeTracking\Domain\CorrectionRepository;
 use LaCochera\TimeTracking\Domain\TimeEntry;
 use LaCochera\TimeTracking\Domain\TimeEntryQueries;
 use LaCochera\TimeTracking\Domain\TimeEntryRepository;
@@ -20,6 +22,8 @@ final class ReviewTimeEntries
         private readonly TimeEntryRepository $entries,
         private readonly TimeEntryQueries $queries,
         private readonly AuditLog $audit,
+        private readonly UserRepository $users,
+        private readonly CorrectionRepository $corrections,
     ) {
     }
 
@@ -40,7 +44,7 @@ final class ReviewTimeEntries
         ];
     }
 
-    /** @return array{entry: TimeEntry, history: list<AuditRecord>} */
+    /** @return array{entry: TimeEntry, history: list<AuditRecord>, authors: array<int, string>, correctionPending: bool} */
     public function history(User $viewer, int $entryId): array
     {
         $entry = $this->entries->get($entryId);
@@ -48,6 +52,17 @@ final class ReviewTimeEntries
             throw new NotAuthorizedException();
         }
 
-        return ['entry' => $entry, 'history' => $this->audit->forEntry($entryId)];
+        $history = $this->audit->forEntry($entryId);
+        $authors = [];
+        foreach ($history as $line) {
+            $authors[$line->changedBy] ??= $this->users->get($line->changedBy)->name;
+        }
+
+        return [
+            'entry' => $entry,
+            'history' => $history,
+            'authors' => $authors,
+            'correctionPending' => $this->corrections->hasPendingForEntry($entryId),
+        ];
     }
 }
