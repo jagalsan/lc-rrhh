@@ -72,3 +72,5 @@ All emails are sent from `rrhh@lacocherastudio.com` through the SMTP server conf
 | TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:rrhh@lacocherastudio.com; adkim=s; aspf=s` |
 
 Start DMARC with `p=none`, read the aggregate reports for a couple of weeks, then move to `p=quarantine`. Check the result by sending a test message to a mailbox that shows the original headers (`spf=pass`, `dkim=pass`, `dmarc=pass`).
+
+<!-- redeploy staging -->
