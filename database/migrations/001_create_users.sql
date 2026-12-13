@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    username VARCHAR(60) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    password_hash VARCHAR(255) NULL,
+    must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+    tracks_time TINYINT(1) NOT NULL DEFAULT 0,
+    role VARCHAR(20) NOT NULL DEFAULT 'employee',
+    relationship VARCHAR(20) NOT NULL DEFAULT 'laboral',
+    weekly_hours DECIMAL(4,1) NOT NULL DEFAULT 40.0,
+    workdays VARCHAR(20) NOT NULL DEFAULT '1,2,3,4,5',
+    start_date DATE NULL,
+    end_date DATE NULL,
+    vacation_days_per_year DECIMAL(4,1) NOT NULL DEFAULT 30.0,
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    session_version INT UNSIGNED NOT NULL DEFAULT 1,
+    totp_secret VARCHAR(255) NULL,
+    privacy_accepted_at DATETIME NULL,
+    created_at DATETIME NOT NULL,
+    UNIQUE KEY uq_users_username (username),
+    UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
