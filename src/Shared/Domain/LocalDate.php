@@ -47,6 +47,11 @@ final class LocalDate
         return new self($this->midnightUtc->modify(sprintf('%+d days', $days)));
     }
 
+    public function addMonths(int $months): self
+    {
+        return new self($this->midnightUtc->modify(sprintf('%+d months', $months)));
+    }
+
     public function isoWeekday(): int
     {
         return (int) $this->midnightUtc->format('N');
