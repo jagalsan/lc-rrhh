@@ -1,0 +1,41 @@
+{
+    "name": "lacochera/horarios",
+    "description": "La Cochera Horarios - internal time tracking and absence management",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "LaCochera\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LaCochera\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.1.0"
+        },
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "format": "php-cs-fixer fix",
+        "format:check": "php-cs-fixer fix --dry-run --diff",
+        "migrate": "php bin/migrate.php",
+        "lint:syntax": "find src tests bin public tools -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null"
+    }
+}
