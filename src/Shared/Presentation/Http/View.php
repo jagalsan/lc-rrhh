@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace LaCochera\Shared\Presentation\Http;
 
+use DateTimeImmutable;
 use LaCochera\Identity\Domain\User;
+use LaCochera\Shared\Domain\LocalDate;
+use LaCochera\TimeTracking\Domain\Duration;
 
 final class View
 {
     private const LAYOUT = 'layout/main';
+
+    /** @var array<string, string>|null */
+    private ?array $oldInput = null;
 
     public function __construct(
         private readonly string $templatesDir,
@@ -20,7 +26,8 @@ final class View
     /** @param array<string, mixed> $data */
     public function render(string $template, array $data = [], ?User $user = null, string $title = 'La Cochera Horarios'): Response
     {
-        $content = $this->capture($template, $data);
+        $this->oldInput ??= $this->pullOldInput();
+        $content = $this->capture($template, $data + ['user' => $user]);
         $page = $this->capture(self::LAYOUT, [
             'content' => $content,
             'user' => $user,
@@ -39,6 +46,68 @@ final class View
     public function csrfField(): string
     {
         return '<input type="hidden" name="' . Csrf::FIELD . '" value="' . $this->e($this->csrf->token()) . '">';
+    }
+
+    public function old(string $key, string $default = ''): string
+    {
+        return $this->oldInput[$key] ?? $default;
+    }
+
+    public function date(?LocalDate $date): string
+    {
+        return $date === null ? '' : $date->display();
+    }
+
+    public function dateTime(?DateTimeImmutable $moment): string
+    {
+        return $moment === null ? '' : $moment->format('d/m/Y H:i');
+    }
+
+    public function time(?DateTimeImmutable $moment): string
+    {
+        return $moment === null ? '' : $moment->format('H:i');
+    }
+
+    public function label(\UnitEnum $value): string
+    {
+        return \LaCochera\Shared\Presentation\Labels::of($value);
+    }
+
+    public function minutes(int $minutes): string
+    {
+        return Duration::format($minutes);
+    }
+
+    public function days(float $days): string
+    {
+        return rtrim(rtrim(number_format($days, 1, ',', ''), '0'), ',');
+    }
+
+    public function flag(bool $condition, string $attribute): string
+    {
+        return $condition ? $attribute : '';
+    }
+
+    /** @param array<string, scalar|null> $query */
+    public function url(string $path, array $query = []): string
+    {
+        $query = array_filter($query, static fn ($value): bool => $value !== null && $value !== '');
+
+        return $path . ($query === [] ? '' : '?' . http_build_query($query));
+    }
+
+    /** @param array<string, mixed> $data */
+    public function partial(string $template, array $data = []): string
+    {
+        return $this->capture($template, $data);
+    }
+
+    /** @return array<string, string> */
+    private function pullOldInput(): array
+    {
+        $old = $this->session->pull(FormResponder::OLD_INPUT_KEY);
+
+        return is_array($old) ? array_filter($old, 'is_string') : [];
     }
 
     /** @param array<string, mixed> $data */

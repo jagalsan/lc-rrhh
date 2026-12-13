@@ -13,7 +13,7 @@ use LaCochera\Shared\Presentation\Http\Route;
 final class Kernel
 {
     private const SECURITY_HEADERS = [
-        'Content-Security-Policy' => "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'",
+        'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'",
         'X-Frame-Options' => 'DENY',
         'X-Content-Type-Options' => 'nosniff',
         'Referrer-Policy' => 'same-origin',
@@ -84,14 +84,57 @@ final class Kernel
     {
         $auth = $this->app->authController();
         $home = $this->app->homeController();
+        $time = $this->app->timeController();
+        $adminTime = $this->app->adminTimeController();
+        $absences = $this->app->absenceController();
+        $adminAbsences = $this->app->adminAbsenceController();
+        $calendar = $this->app->calendarController();
+        $people = $this->app->peopleController();
+        $requests = $this->app->adminRequestsController();
+        $pending = Access::SignedInEvenIfPasswordChangeIsPending;
+        $member = Access::SignedIn;
+        $admin = Access::Admin;
 
         return [
             Route::guest('GET', '/login', $auth->showLogin(...)),
             Route::guest('POST', '/login', $auth->login(...)),
-            Route::signedIn('POST', '/logout', Access::SignedInEvenIfPasswordChangeIsPending, $auth->logout(...)),
-            Route::signedIn('GET', '/password/change', Access::SignedInEvenIfPasswordChangeIsPending, $auth->showChangePassword(...)),
-            Route::signedIn('POST', '/password/change', Access::SignedInEvenIfPasswordChangeIsPending, $auth->changePassword(...)),
-            Route::signedIn('GET', '/', Access::SignedIn, $home->index(...)),
+            Route::signedIn('POST', '/logout', $pending, $auth->logout(...)),
+            Route::signedIn('GET', '/password/change', $pending, $auth->showChangePassword(...)),
+            Route::signedIn('POST', '/password/change', $pending, $auth->changePassword(...)),
+            Route::signedIn('GET', '/', $member, $home->index(...)),
+            Route::signedIn('POST', '/clock/in', $member, $time->clockIn(...)),
+            Route::signedIn('POST', '/clock/out', $member, $time->clockOut(...)),
+            Route::signedIn('POST', '/clock/break/start', $member, $time->startBreak(...)),
+            Route::signedIn('POST', '/clock/break/end', $member, $time->endBreak(...)),
+            Route::signedIn('GET', '/time', $member, $time->myTime(...)),
+            Route::signedIn('GET', '/time/past', $member, $time->showPast(...)),
+            Route::signedIn('POST', '/time/past', $member, $time->savePast(...)),
+            Route::signedIn('GET', '/time/entry', $member, $time->entry(...)),
+            Route::signedIn('GET', '/record', $member, $time->record(...)),
+            Route::signedIn('GET', '/absences', $member, $absences->index(...)),
+            Route::signedIn('GET', '/absences/new', $member, $absences->showForm(...)),
+            Route::signedIn('POST', '/absences', $member, $absences->create(...)),
+            Route::signedIn('POST', '/absences/cancel', $member, $absences->cancel(...)),
+            Route::signedIn('GET', '/calendar', $member, $calendar->index(...)),
+            Route::signedIn('GET', '/calendar/events', $member, $calendar->events(...)),
+            Route::signedIn('GET', '/admin/requests', $admin, $requests->index(...)),
+            Route::signedIn('POST', '/admin/absences/decide', $admin, $adminAbsences->decide(...)),
+            Route::signedIn('POST', '/admin/time/decide', $admin, $adminTime->decide(...)),
+            Route::signedIn('POST', '/admin/time/correct', $admin, $adminTime->correct(...)),
+            Route::signedIn('GET', '/admin/time', $admin, $adminTime->timesheet(...)),
+            Route::signedIn('GET', '/admin/incidents', $admin, $adminTime->incidents(...)),
+            Route::signedIn('GET', '/admin/absences/new', $admin, $adminAbsences->showRecord(...)),
+            Route::signedIn('POST', '/admin/absences', $admin, $adminAbsences->record(...)),
+            Route::signedIn('POST', '/admin/absences/close', $admin, $adminAbsences->close(...)),
+            Route::signedIn('GET', '/admin/absence-types', $admin, $adminAbsences->types(...)),
+            Route::signedIn('POST', '/admin/absence-types', $admin, $adminAbsences->saveType(...)),
+            Route::signedIn('GET', '/admin/holidays', $admin, $adminAbsences->holidays(...)),
+            Route::signedIn('POST', '/admin/holidays', $admin, $adminAbsences->addHoliday(...)),
+            Route::signedIn('POST', '/admin/holidays/remove', $admin, $adminAbsences->removeHoliday(...)),
+            Route::signedIn('GET', '/admin/report/annual', $admin, $adminAbsences->annualReport(...)),
+            Route::signedIn('GET', '/admin/people', $admin, $people->index(...)),
+            Route::signedIn('GET', '/admin/people/edit', $admin, $people->edit(...)),
+            Route::signedIn('POST', '/admin/people', $admin, $people->save(...)),
         ];
     }
 

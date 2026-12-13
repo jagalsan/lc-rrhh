@@ -1,0 +1,10 @@
+#calendar { --fc-border-color: var(--color-border); --fc-today-bg-color: #fff3ee; font-size: var(--font-size-small); }
+#calendar .fc-event { cursor: pointer; border-width: 2px; color: #fff; }
+#calendar .fc-event.is-pending { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 6px, transparent 6px 12px); border-style: dashed; border-color: var(--color-ink-soft); }
+#calendar .fc-bg-event.is-holiday { background: var(--color-secondary); opacity: .35; }
+#calendar .fc-day-sat, #calendar .fc-day-sun { background: var(--color-surface-muted); }
+#calendar .fc-button { background: var(--color-ink-soft); border-color: var(--color-ink-soft); border-radius: var(--radius-button); }
+#calendar .fc-button-active, #calendar .fc-button:hover { background: var(--color-primary) !important; border-color: var(--color-primary) !important; }
+#calendar a { color: inherit; }
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem; }
+.filters .field { margin: 0; }

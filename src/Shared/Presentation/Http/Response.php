@@ -19,6 +19,12 @@ final class Response
         return new self('', 303, ['Location' => $location]);
     }
 
+    /** @param array<mixed> $data */
+    public static function json(array $data): self
+    {
+        return new self(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 200, ['Content-Type' => 'application/json; charset=utf-8']);
+    }
+
     public static function text(string $body, int $status): self
     {
         return new self($body, $status, ['Content-Type' => 'text/plain; charset=utf-8']);

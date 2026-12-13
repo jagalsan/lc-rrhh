@@ -10,9 +10,15 @@
     </testsuites>
     <source>
         <include>
+            <directory>src/Shared/Domain</directory>
             <directory>src/Identity/Domain</directory>
             <directory>src/Identity/Application</directory>
-            <directory>src/Shared/Domain</directory>
+            <directory>src/TimeTracking/Domain</directory>
+            <directory>src/TimeTracking/Application</directory>
+            <directory>src/Absences/Domain</directory>
+            <directory>src/Absences/Application</directory>
+            <directory>src/Calendar/Domain</directory>
+            <directory>src/Calendar/Application</directory>
         </include>
     </source>
     <php>

@@ -93,6 +93,19 @@ final class PdoTimeEntryRepository implements TimeEntryRepository, TimeEntryQuer
         return $this->select("user_id IN ({$marks}) AND work_date BETWEEN ? AND ?", [...$userIds, $from->toString(), $to->toString()]);
     }
 
+    public function pageForUser(int $userId, int $limit, int $offset): array
+    {
+        return $this->select('user_id = ?', [$userId], 'started_at DESC', sprintf('LIMIT %d OFFSET %d', $limit, $offset));
+    }
+
+    public function countForUser(int $userId): int
+    {
+        $statement = $this->pdo->prepare('SELECT COUNT(*) FROM time_entries WHERE user_id = ?');
+        $statement->execute([$userId]);
+
+        return (int) $statement->fetchColumn();
+    }
+
     public function pendingApproval(): array
     {
         return $this->select('status = ?', [EntryStatus::PendingApproval->value]);
@@ -108,9 +121,9 @@ final class PdoTimeEntryRepository implements TimeEntryRepository, TimeEntryQuer
      *
      * @return list<TimeEntry>
      */
-    private function select(string $condition, array $parameters): array
+    private function select(string $condition, array $parameters, string $orderBy = 'started_at', string $limit = ''): array
     {
-        $statement = $this->pdo->prepare('SELECT ' . self::COLUMNS . " FROM time_entries WHERE {$condition} ORDER BY started_at");
+        $statement = $this->pdo->prepare('SELECT ' . self::COLUMNS . " FROM time_entries WHERE {$condition} ORDER BY {$orderBy} {$limit}");
         $statement->execute($parameters);
 
         return array_values(array_map(fn (array $row): TimeEntry => TimeEntry::restore([

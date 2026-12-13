@@ -16,6 +16,11 @@ interface TimeEntryQueries
      */
     public function betweenDates(array $userIds, LocalDate $from, LocalDate $to): array;
 
+    /** @return list<TimeEntry> newest first */
+    public function pageForUser(int $userId, int $limit, int $offset): array;
+
+    public function countForUser(int $userId): int;
+
     /** @return list<TimeEntry> */
     public function pendingApproval(): array;
 

@@ -10,7 +10,7 @@ final class Username
 
     public static function fromName(string $name): string
     {
-        $ascii = (string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', mb_strtolower(trim($name)));
+        $ascii = (string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', mb_strtolower(explode(' ', trim($name))[0]));
         $slug = preg_replace('/[^a-z0-9]+/', '', $ascii);
 
         return self::PREFIX . $slug;

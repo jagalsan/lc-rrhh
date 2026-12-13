@@ -91,6 +91,18 @@ final class Absence
             : $this->copy(['cancellationRequestedAt' => null]);
     }
 
+    /** Fraction of the given date the person is off: 1.0 for a whole day, 0.5 when the range starts or ends at midday. */
+    public function fractionOffOn(LocalDate $date): float
+    {
+        if (!$this->range->contains($date)) {
+            return 0.0;
+        }
+        $isStart = $date->equals($this->range->start);
+        $isEnd = $this->range->end !== null && $date->equals($this->range->end);
+
+        return ($isStart && $this->startsAtMidday) || ($isEnd && $this->endsAtMidday) ? 0.5 : 1.0;
+    }
+
     public function closeAt(LocalDate $end, float $days): self
     {
         return $this->copy(['range' => new DateRange($this->range->start, $end), 'days' => $days]);

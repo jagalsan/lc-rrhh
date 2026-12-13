@@ -50,6 +50,19 @@ final class Session
         session_regenerate_id(true);
     }
 
+    public function remember(string $key, mixed $value): void
+    {
+        $_SESSION[$key] = $value;
+    }
+
+    public function pull(string $key): mixed
+    {
+        $value = $_SESSION[$key] ?? null;
+        unset($_SESSION[$key]);
+
+        return $value;
+    }
+
     public function flash(string $type, string $message): void
     {
         $_SESSION[self::FLASH_KEY][] = ['type' => $type, 'message' => $message];

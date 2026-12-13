@@ -48,6 +48,41 @@ final class Request
         return is_string($value) ? $value : '';
     }
 
+    public function query(string $key): string
+    {
+        $value = $this->query[$key] ?? '';
+
+        return is_string($value) ? $value : '';
+    }
+
+    public function queryInt(string $key): ?int
+    {
+        $value = $this->query($key);
+
+        return ctype_digit($value) ? (int) $value : null;
+    }
+
+    public function inputInt(string $key): ?int
+    {
+        $value = $this->input($key);
+
+        return ctype_digit($value) ? (int) $value : null;
+    }
+
+    /** @return list<string> */
+    public function inputList(string $key): array
+    {
+        $value = $this->post[$key] ?? [];
+
+        return is_array($value) ? array_values(array_filter($value, 'is_string')) : [];
+    }
+
+    /** @return array<string, string> only the scalar fields, to repopulate a form after an error */
+    public function textFields(): array
+    {
+        return array_filter($this->post, 'is_string');
+    }
+
     public function migrateToken(): string
     {
         return $this->headerToken ?? '';

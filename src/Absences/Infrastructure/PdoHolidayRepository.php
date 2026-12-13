@@ -22,12 +22,15 @@ final class PdoHolidayRepository implements HolidayRepository, HolidayCalendar
         $statement = $this->pdo->prepare('SELECT id, holiday_date, name, scope FROM holidays WHERE YEAR(holiday_date) = ? ORDER BY holiday_date, scope');
         $statement->execute([$year]);
 
-        return array_values(array_map(static fn (array $row): Holiday => new Holiday(
-            (int) $row['id'],
-            LocalDate::fromString((string) $row['holiday_date']),
-            (string) $row['name'],
-            HolidayScope::from((string) $row['scope']),
-        ), $statement->fetchAll()));
+        return $this->hydrate($statement->fetchAll());
+    }
+
+    public function between(LocalDate $from, LocalDate $to): array
+    {
+        $statement = $this->pdo->prepare('SELECT id, holiday_date, name, scope FROM holidays WHERE holiday_date BETWEEN ? AND ? ORDER BY holiday_date, scope');
+        $statement->execute([$from->toString(), $to->toString()]);
+
+        return $this->hydrate($statement->fetchAll());
     }
 
     public function add(LocalDate $date, string $name, HolidayScope $scope): void
@@ -47,5 +50,20 @@ final class PdoHolidayRepository implements HolidayRepository, HolidayCalendar
         $statement->execute([$from->toString(), $to->toString()]);
 
         return array_values(array_map(static fn (string $date): LocalDate => LocalDate::fromString($date), $statement->fetchAll(PDO::FETCH_COLUMN)));
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $rows
+     *
+     * @return list<Holiday>
+     */
+    private function hydrate(array $rows): array
+    {
+        return array_values(array_map(static fn (array $row): Holiday => new Holiday(
+            (int) $row['id'],
+            LocalDate::fromString((string) $row['holiday_date']),
+            (string) $row['name'],
+            HolidayScope::from((string) $row['scope']),
+        ), $rows));
     }
 }
