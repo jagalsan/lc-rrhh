@@ -14,7 +14,11 @@ $open = $status->openEntry;
     <p><?= $this->e($now->format('d/m/Y')) ?> · hora del servidor</p>
     <?php if ($open !== null) : ?>
         <p class="hero__status <?= $open->isOnBreak() ? 'is-break' : 'is-working' ?>">
-            <?= $open->isOnBreak() ? 'En pausa' : 'Trabajando' ?> desde las <?= $this->e($this->time($open->startedAt)) ?> · <?= $this->e($this->label($open->mode)) ?>
+            <?php if ($open->isOnBreak()) : ?>
+                En pausa desde las <?= $this->e($this->time($open->breakStartedAt)) ?> · jornada iniciada a las <?= $this->e($this->time($open->startedAt)) ?>
+            <?php else : ?>
+                Trabajando desde las <?= $this->e($this->time($open->startedAt)) ?> · <?= $this->e($this->label($open->mode)) ?>
+            <?php endif; ?>
         </p>
         <?php if ($status->openTooLong) : ?>
             <div class="flash flash--warning" role="alert">Tu jornada lleva abierta más de 16 horas. Pide a un admin que la corrija.</div>

@@ -204,3 +204,9 @@ tfoot th, tfoot td { font-weight: 700; border-top: 2px solid var(--color-border)
 .sidebar::-webkit-scrollbar-track { background: transparent; }
 .sidebar::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 4px; }
 .sidebar::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+
+.hero__status { margin: 1.25rem 0 1.5rem; padding: 0.4rem 1rem; }
+.hero .clock__secondary { margin-top: 1.5rem; }
+.hero .clock__choices { margin-top: 1.5rem; }
+.hero > p:last-child { margin-top: 1.5rem; }
+.hero .flash { margin-bottom: 1.5rem; }
