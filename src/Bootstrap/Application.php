@@ -122,7 +122,7 @@ final class Application
         $this->nonWorkingDays = new AbsenceBackedNonWorkingDays($this->holidays, $this->absences);
         $this->session = new Session();
         $this->csrf = new Csrf($this->session);
-        $this->view = new View($rootDir . '/templates', $this->csrf, $this->session);
+        $this->view = new View($rootDir . '/templates', $rootDir . '/public', $this->csrf, $this->session);
         $this->forms = new FormResponder($this->session);
         $this->authenticator = new SessionAuthenticator($this->session, $this->users);
     }

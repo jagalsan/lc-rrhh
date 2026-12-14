@@ -23,7 +23,7 @@
     </form>
     <div id="calendar" data-events-url="/calendar/events" data-new-url="<?= $user->isAdmin() ? '/absences/new' : '/absences/new' ?>"></div>
 </section>
-<link rel="stylesheet" href="/assets/css/calendar.css">
-<script src="/assets/vendor/fullcalendar/index.global.min.js"></script>
-<script src="/assets/vendor/fullcalendar/es.global.min.js"></script>
-<script src="/assets/js/calendar.js"></script>
+<link rel="stylesheet" href="<?= $this->asset('/assets/css/calendar.css') ?>">
+<script src="<?= $this->asset('/assets/vendor/fullcalendar/index.global.min.js') ?>"></script>
+<script src="<?= $this->asset('/assets/vendor/fullcalendar/es.global.min.js') ?>"></script>
+<script src="<?= $this->asset('/assets/js/calendar.js') ?>"></script>

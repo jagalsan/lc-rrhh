@@ -57,4 +57,4 @@
         <button class="button button--block" type="submit"><?= $people === null ? 'Enviar solicitud' : 'Registrar' ?></button>
     </form>
 </section>
-<script src="/assets/js/absence-form.js"></script>
+<script src="<?= $this->asset('/assets/js/absence-form.js') ?>"></script>

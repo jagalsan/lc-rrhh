@@ -38,20 +38,20 @@ $renderItems = function (array $items) {
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#1c1c1c">
     <title><?= $this->e($title) ?> · La Cochera Horarios</title>
-    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/css/brand.css">
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="icon" href="<?= $this->asset('/assets/logo.svg') ?>" type="image/svg+xml">
+    <link rel="stylesheet" href="<?= $this->asset('/assets/css/brand.css') ?>">
+    <link rel="stylesheet" href="<?= $this->asset('/assets/css/app.css') ?>">
 </head>
 <body class="<?= $user === null ? 'guest' : 'app' ?>">
 <a class="skip-link" href="#main">Saltar al contenido</a>
 <?php if ($user !== null) : ?>
     <header class="topbar">
         <button class="topbar__toggle" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú"><?= $this->icon('menu') ?></button>
-        <a href="/"><img src="/assets/logo.svg" alt="La Cochera Studio" height="22"></a>
+        <a href="/"><img src="<?= $this->asset('/assets/logo.svg') ?>" alt="La Cochera Studio" height="22"></a>
     </header>
     <div class="backdrop" id="nav-backdrop" hidden></div>
     <aside class="sidebar" id="sidebar">
-        <a class="sidebar__brand" href="/"><img src="/assets/logo.svg" alt="La Cochera Studio" height="22"></a>
+        <a class="sidebar__brand" href="/"><img src="<?= $this->asset('/assets/logo.svg') ?>" alt="La Cochera Studio" height="22"></a>
         <p class="sidebar__app">Horarios</p>
         <nav class="sidebar__nav" aria-label="Menú principal">
             <p class="nav-heading">Mi espacio</p>
@@ -77,7 +77,7 @@ $renderItems = function (array $items) {
     <main id="main" class="main">
 <?php else : ?>
     <main id="main" class="guest__main">
-        <a class="guest__logo" href="/"><img src="/assets/logo.svg" alt="La Cochera Studio" height="28"></a>
+        <a class="guest__logo" href="/"><img src="<?= $this->asset('/assets/logo.svg') ?>" alt="La Cochera Studio" height="28"></a>
 <?php endif; ?>
     <?php foreach ($flashes as $flash) : ?>
         <div class="flash flash--<?= $this->e($flash['type']) ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
@@ -87,7 +87,7 @@ $renderItems = function (array $items) {
     <?= $content ?>
     </main>
 <?php if ($user !== null) : ?>
-<script src="/assets/js/nav.js"></script>
+<script src="<?= $this->asset('/assets/js/nav.js') ?>"></script>
 <?php endif; ?>
 </body>
 </html>

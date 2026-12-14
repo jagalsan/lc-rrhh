@@ -20,6 +20,7 @@ final class View
 
     public function __construct(
         private readonly string $templatesDir,
+        private readonly string $publicDir,
         private readonly Csrf $csrf,
         private readonly Session $session,
     ) {
@@ -72,7 +73,15 @@ final class View
 
     public function icon(string $name): string
     {
-        return '<svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#' . $this->e($name) . '"/></svg>';
+        return '<svg class="icon" aria-hidden="true" focusable="false"><use href="' . $this->e($this->asset('/assets/icons.svg')) . '#' . $this->e($name) . '"/></svg>';
+    }
+
+    /** Appends a content hash so a CDN or browser can never serve a stale copy after a deploy. */
+    public function asset(string $path): string
+    {
+        $file = $this->publicDir . $path;
+
+        return is_file($file) ? $path . '?v=' . substr((string) md5_file($file), 0, 10) : $path;
     }
 
     public function isCurrent(string $path): bool
