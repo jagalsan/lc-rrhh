@@ -70,12 +70,11 @@ a:hover { color: var(--color-primary-hover); }
 .backdrop { position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, 0.55); }
 .backdrop[hidden] { display: none; }
 
-.main { padding: 1.25rem 1rem 3rem; max-width: 1100px; margin: 0 auto; }
+.main { padding: 1.25rem 1rem 3rem; }
 @media (min-width: 960px) {
     .sidebar { transform: none; }
     .topbar, .backdrop { display: none; }
-    .main { margin-left: var(--sidebar-width); max-width: none; padding: 2rem 2.5rem 4rem; }
-    .main > * { max-width: 1040px; }
+    .main { margin-left: var(--sidebar-width); padding: 2rem 2.5rem 4rem; }
 }
 
 /* Guests (login, recovery) */
@@ -199,3 +198,9 @@ tfoot th, tfoot td { font-weight: 700; border-top: 2px solid var(--color-border)
 .button--clock { font-size: clamp(1.05rem, 4.5vw, 1.3rem); padding: 1.2rem 1rem; }
 .main { overflow-x: clip; }
 .hero a { overflow-wrap: anywhere; }
+
+.sidebar { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 4px; }
+.sidebar::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
