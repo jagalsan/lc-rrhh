@@ -9,7 +9,7 @@
 <section class="card">
     <h1>Mis ausencias <?= (int) $year ?></h1>
     <p>
-        <a class="button" href="/absences/new">Pedir ausencia</a>
+        <a class="button" href="/absences/new"><?= $this->icon('plus') ?> Pedir ausencia</a>
         <a href="/absences?year=<?= $year - 1 ?>">&larr; <?= $year - 1 ?></a> · <a href="/absences?year=<?= $year + 1 ?>"><?= $year + 1 ?> &rarr;</a>
     </p>
     <dl class="balance">
@@ -28,7 +28,7 @@
                 <th scope="row"><span class="dot" style="background:<?= $this->e($item->type->color) ?>"></span> <?= $this->e($item->type->name) ?></th>
                 <td><?= $this->e($this->date($absence->range->start)) ?><?= $absence->range->end === null ? ' → sin fecha de fin' : ' – ' . $this->e($this->date($absence->range->end)) ?></td>
                 <td><?= $this->e($this->days($absence->days)) ?></td>
-                <td><?= $this->e($this->label($absence->status)) ?><?= $absence->hasCancellationRequest() ? ' · cancelación solicitada' : '' ?>
+                <td><?= $this->badge($absence->status) ?><?= $absence->hasCancellationRequest() ? ' <span class="badge badge--warn">cancelación solicitada</span>' : '' ?>
                     <?php if ($absence->decisionNote !== '') : ?><br><span class="muted"><?= $this->e($absence->decisionNote) ?></span><?php endif; ?></td>
                 <td>
                     <?php if ($absence->isActive() && !$absence->hasCancellationRequest() && ($absence->range->end === null || !$absence->range->end->isBefore(\LaCochera\Shared\Domain\LocalDate::of(new \DateTimeImmutable('today'))))) : ?>

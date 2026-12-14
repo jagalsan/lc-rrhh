@@ -13,6 +13,8 @@ final class View
 {
     private const LAYOUT = 'layout/main';
 
+    private string $currentPath = '/';
+
     /** @var array<string, string>|null */
     private ?array $oldInput = null;
 
@@ -66,6 +68,39 @@ final class View
     public function time(?DateTimeImmutable $moment): string
     {
         return $moment === null ? '' : $moment->format('H:i');
+    }
+
+    public function icon(string $name): string
+    {
+        return '<svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#' . $this->e($name) . '"/></svg>';
+    }
+
+    public function isCurrent(string $path): bool
+    {
+        return $path === '/' ? $this->currentPath === '/' : str_starts_with($this->currentPath, $path);
+    }
+
+    public function setCurrentPath(string $path): void
+    {
+        $this->currentPath = $path;
+    }
+
+    /** Status pill; the colour carries meaning but the text always says it too. */
+    public function badge(\UnitEnum $status): string
+    {
+        $tone = match ($status->name) {
+            'Approved', 'Closed' => 'ok',
+            'Pending', 'PendingApproval', 'Open' => 'warn',
+            'Rejected', 'Cancelled' => 'bad',
+            default => 'neutral',
+        };
+
+        return '<span class="badge badge--' . $tone . '">' . $this->e($this->label($status)) . '</span>';
+    }
+
+    public function initials(string $name): string
+    {
+        return mb_strtoupper(mb_substr(trim($name), 0, 1));
     }
 
     public function label(\UnitEnum $value): string

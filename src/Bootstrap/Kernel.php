@@ -31,6 +31,7 @@ final class Kernel
             return $this->withSecurityHeaders($this->migrate($request));
         }
         $this->app->session()->start(!$this->app->config()->isLocal());
+        $this->app->view()->setCurrentPath($request->path);
 
         return $this->withSecurityHeaders($this->dispatch($request));
     }

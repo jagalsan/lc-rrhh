@@ -6,7 +6,7 @@
 ?>
 <section class="card">
     <h1>Personas</h1>
-    <p><a class="button" href="/admin/people/edit">Añadir persona</a></p>
+    <p><a class="button" href="/admin/people/edit"><?= $this->icon('plus') ?> Añadir persona</a></p>
     <div class="table-wrap">
     <table>
         <thead><tr><th scope="col">Nombre</th><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Relación</th><th scope="col">Control horario</th><th scope="col">Estado</th></tr></thead>

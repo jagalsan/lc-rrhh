@@ -1,53 +1,93 @@
-<?php /** @var \LaCochera\Shared\Presentation\Http\View $this */ ?>
+<?php
+/**
+ * @var \LaCochera\Shared\Presentation\Http\View $this
+ * @var \LaCochera\Identity\Domain\User|null $user
+ * @var string $title
+ * @var string $content
+ * @var list<array{type: string, message: string}> $flashes
+ */
+$personal = [
+    ['/', 'Inicio', 'home'],
+    ['/calendar', 'Calendario', 'calendar'],
+    ['/absences', 'Mis ausencias', 'sun'],
+    ['/time', 'Mi jornada', 'clock'],
+    ['/record', 'Mi registro', 'file'],
+];
+$administration = [
+    ['/admin/requests', 'Solicitudes', 'inbox'],
+    ['/admin/time', 'Fichajes', 'users'],
+    ['/admin/incidents', 'Incidencias', 'alert'],
+    ['/admin/people', 'Personas', 'users'],
+    ['/admin/absence-types', 'Tipos de ausencia', 'tag'],
+    ['/admin/holidays', 'Festivos', 'flag'],
+    ['/admin/report/annual', 'Informe anual', 'chart'],
+];
+$renderItems = function (array $items) {
+    foreach ($items as [$path, $label, $icon]) {
+        $current = $this->isCurrent($path);
+        echo '<a class="nav-item' . ($current ? ' is-active' : '') . '" href="' . $this->e($path) . '"' . ($current ? ' aria-current="page"' : '') . '>'
+            . '<span class="nav-item__icon">' . $this->icon($icon) . '</span><span>' . $this->e($label) . '</span></a>';
+    }
+};
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#1c1c1c">
     <title><?= $this->e($title) ?> · La Cochera Horarios</title>
+    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/css/brand.css">
     <link rel="stylesheet" href="/assets/css/app.css">
 </head>
-<body>
+<body class="<?= $user === null ? 'guest' : 'app' ?>">
 <a class="skip-link" href="#main">Saltar al contenido</a>
-<header class="site-header">
-    <a href="/"><img src="/assets/logo.svg" alt="La Cochera Studio"></a>
-    <?php if ($user !== null) : ?>
-        <nav class="site-nav" aria-label="Principal">
-            <a href="/">Inicio</a>
-            <a href="/calendar">Calendario</a>
-            <a href="/absences">Mis ausencias</a>
-            <a href="/time">Mi jornada</a>
-            <a href="/record">Mi registro</a>
-            <span class="site-nav__user"><?= $this->e($user->name) ?></span>
+<?php if ($user !== null) : ?>
+    <header class="topbar">
+        <button class="topbar__toggle" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú"><?= $this->icon('menu') ?></button>
+        <a href="/"><img src="/assets/logo.svg" alt="La Cochera Studio" height="22"></a>
+    </header>
+    <div class="backdrop" id="nav-backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar__brand" href="/"><img src="/assets/logo.svg" alt="La Cochera Studio" height="22"></a>
+        <p class="sidebar__app">Horarios</p>
+        <nav class="sidebar__nav" aria-label="Menú principal">
+            <p class="nav-heading">Mi espacio</p>
+            <?php $renderItems($personal); ?>
+            <?php if ($user->isAdmin()) : ?>
+                <p class="nav-heading">Administración</p>
+                <?php $renderItems($administration); ?>
+            <?php endif; ?>
+        </nav>
+        <div class="sidebar__footer">
+            <div class="profile">
+                <span class="profile__avatar" aria-hidden="true"><?= $this->e($this->initials($user->name)) ?></span>
+                <span class="profile__text"><strong><?= $this->e($user->name) ?></strong><small><?= $this->e($this->label($user->role)) ?></small></span>
+            </div>
+            <a class="nav-item nav-item--small" href="/password/change"><span class="nav-item__icon"><?= $this->icon('key') ?></span><span>Cambiar contraseña</span></a>
+            <a class="nav-item nav-item--small" href="/privacy"><span class="nav-item__icon"><?= $this->icon('shield') ?></span><span>Privacidad</span></a>
             <form method="post" action="/logout">
                 <?= $this->csrfField() ?>
-                <button class="button button--link" type="submit">Salir</button>
+                <button class="nav-item nav-item--small nav-item--button" type="submit"><span class="nav-item__icon"><?= $this->icon('logout') ?></span><span>Salir</span></button>
             </form>
-        </nav>
-        <?php if ($user->isAdmin()) : ?>
-            <nav class="site-nav site-nav--admin" aria-label="Administración">
-                <strong>Admin</strong>
-                <a href="/admin/requests">Solicitudes</a>
-                <a href="/admin/time">Fichajes</a>
-                <a href="/admin/incidents">Incidencias</a>
-                <a href="/admin/people">Personas</a>
-                <a href="/admin/absence-types">Tipos de ausencia</a>
-                <a href="/admin/holidays">Festivos</a>
-                <a href="/admin/report/annual">Informe anual</a>
-            </nav>
-        <?php endif; ?>
-    <?php endif; ?>
-</header>
-<main id="main" class="container">
+        </div>
+    </aside>
+    <main id="main" class="main">
+<?php else : ?>
+    <main id="main" class="guest__main">
+        <a class="guest__logo" href="/"><img src="/assets/logo.svg" alt="La Cochera Studio" height="28"></a>
+<?php endif; ?>
     <?php foreach ($flashes as $flash) : ?>
         <div class="flash flash--<?= $this->e($flash['type']) ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
             <?= $this->e($flash['message']) ?>
         </div>
     <?php endforeach; ?>
     <?= $content ?>
-</main>
-<?php if ($user !== null) : ?><footer class="site-footer"><a href="/privacy">Aviso de privacidad</a></footer><?php endif; ?>
+    </main>
+<?php if ($user !== null) : ?>
+<script src="/assets/js/nav.js"></script>
+<?php endif; ?>
 </body>
 </html>

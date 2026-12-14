@@ -127,6 +127,11 @@ final class Application
         $this->authenticator = new SessionAuthenticator($this->session, $this->users);
     }
 
+    public function view(): View
+    {
+        return $this->view;
+    }
+
     public function config(): Config
     {
         return $this->config;

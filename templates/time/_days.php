@@ -21,7 +21,7 @@
                         <a href="/time/entry?id=<?= (int) $entry->id ?>"><?= $this->e($this->time($entry->startedAt)) ?>–<?= $entry->endedAt === null ? '…' : $this->e($this->time($entry->endedAt)) ?></a>
                         · <?= $this->e($this->label($entry->mode)) ?>
                         <?php if ($entry->breakMinutes > 0) : ?>· pausa <?= (int) $entry->breakMinutes ?> min<?php endif; ?>
-                        <?php if (!$entry->countsTowardsHours()) : ?><span class="badge"><?= $this->e($this->label($entry->status)) ?></span><?php endif; ?>
+                        <?php if (!$entry->countsTowardsHours()) : ?><?= $this->badge($entry->status) ?><?php endif; ?>
                     </div>
                 <?php endforeach; ?>
                 <?php if ($day->entries === []) : ?><span class="muted">Sin fichajes</span><?php endif; ?>

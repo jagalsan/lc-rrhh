@@ -18,7 +18,7 @@
             <select id="filter-type"><option value="">Todos</option>
                 <?php foreach ($types as $type) : ?><option value="<?= (int) $type->id ?>"><?= $this->e($type->name) ?></option><?php endforeach; ?>
             </select></div>
-        <a class="button button--outline" href="/absences/new">Pedir ausencia</a>
+        <a class="button" href="/absences/new"><?= $this->icon('plus') ?> Pedir ausencia</a>
         <?php if ($user->isAdmin()) : ?><a class="button button--outline" href="/admin/absences/new">Registrar a otra persona</a><?php endif; ?>
     </form>
     <div id="calendar" data-events-url="/calendar/events" data-new-url="<?= $user->isAdmin() ? '/absences/new' : '/absences/new' ?>"></div>

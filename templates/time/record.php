@@ -19,7 +19,7 @@
                 <td><?= $this->e($this->time($entry->startedAt)) ?>–<?= $entry->endedAt === null ? '…' : $this->e($this->time($entry->endedAt)) ?></td>
                 <td><?= (int) $entry->breakMinutes ?> min</td>
                 <td><?= $this->e($this->label($entry->mode)) ?></td>
-                <td><?= $this->e($this->label($entry->status)) ?></td>
+                <td><?= $this->badge($entry->status) ?></td>
             </tr>
         <?php endforeach; ?>
         <?php if ($entries === []) : ?><tr><td colspan="5">Aún no hay fichajes. Cuando ficheres, aparecerán aquí.</td></tr><?php endif; ?>
