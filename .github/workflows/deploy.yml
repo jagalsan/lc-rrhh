@@ -70,7 +70,10 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p "$SSH_PORT" -t ed25519 "$SSH_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          for attempt in 1 2 3 4 5; do
+            ssh-keyscan -T 15 -p "$SSH_PORT" -t ed25519 "$SSH_HOST" > ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ] && break
+            sleep 10
+          done
           actual="$(ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2}')"
           if [ "$actual" != "$SSH_HOST_FINGERPRINT" ]; then
             echo "SSH host key does not match the expected fingerprint" >&2
