@@ -28,7 +28,7 @@ Unknown, inactive and password-less accounts all produce the same message, and a
 ## D7. Audit table protection
 There is no repository method that updates or deletes `time_entry_audit`. Foreign keys are `RESTRICT`. DB triggers were not used because shared hosting often denies `TRIGGER`. If the hosting allows it, create a DB user without UPDATE/DELETE on that table.
 
-## D8. Holidays 2027 seed
+## D8. Holidays 2026 and 2027 seed
 National: 1 Jan, 6 Jan, 26 Mar (Good Friday), 1 May, 12 Oct, 1 Nov, 6 Dec, 8 Dec, 25 Dec. Andalucía: 1 Mar (Día de Andalucía moved from Sunday 28 Feb), 25 Mar (Maundy Thursday), 16 Aug (Monday after the Assumption). Local Roquetas de Mar: 26 Jul and 7 Oct (BOJA no. 210, 29/10/2026). Reviewable from the admin panel once built; check against BOE/BOJA before relying on them.
 
 ## D9. Shared presentation shell imports `Identity\Domain\User`
@@ -63,3 +63,6 @@ The dump is generated in PHP (no `mysqldump` on shared hosting) and compressed w
 
 ## D19. Content Security Policy
 `style-src` allows `'unsafe-inline'` because FullCalendar injects inline styles. Scripts are restricted to the own origin.
+
+## D20. Holidays 2026
+Source: Decreto 101/2025 (Andalucía) and BOJA 14/10/2025 (local, Roquetas de Mar: 27 July and 7 October). Andalucía substitutes 1 November and 6 December (Sundays) with Monday 2 November and Monday 7 December. Almería capital has different local holidays (24 June and 29 August 2026); add them in the admin panel only if the workplace is there.

@@ -27,3 +27,19 @@ INSERT IGNORE INTO holidays (holiday_date, name, scope) VALUES
 ('2027-08-16', 'Lunes siguiente a la Asunción de la Virgen', 'andalucia'),
 ('2027-07-26', 'Fiesta local de Roquetas de Mar', 'local'),
 ('2027-10-07', 'Fiesta local de Roquetas de Mar', 'local');
+
+INSERT IGNORE INTO holidays (holiday_date, name, scope) VALUES
+('2026-01-01', 'Año Nuevo', 'national'),
+('2026-01-06', 'Epifanía del Señor', 'national'),
+('2026-04-03', 'Viernes Santo', 'national'),
+('2026-05-01', 'Fiesta del Trabajo', 'national'),
+('2026-10-12', 'Fiesta Nacional de España', 'national'),
+('2026-12-08', 'Inmaculada Concepción', 'national'),
+('2026-12-25', 'Natividad del Señor', 'national'),
+('2026-02-28', 'Día de Andalucía', 'andalucia'),
+('2026-04-02', 'Jueves Santo', 'andalucia'),
+('2026-08-15', 'Asunción de la Virgen', 'andalucia'),
+('2026-11-02', 'Todos los Santos (traslado del 1 de noviembre)', 'andalucia'),
+('2026-12-07', 'Día de la Constitución (traslado del 6 de diciembre)', 'andalucia'),
+('2026-07-27', 'Fiesta local de Roquetas de Mar', 'local'),
+('2026-10-07', 'Fiesta local de Roquetas de Mar', 'local');

@@ -6,3 +6,4 @@
 #calendar .fc-button { background: var(--color-ink-soft); border-color: var(--color-ink-soft); border-radius: var(--radius-button); font-weight: 600; text-transform: none; }
 #calendar .fc-button-active, #calendar .fc-button:hover { background: var(--color-primary) !important; border-color: var(--color-primary) !important; }
 #calendar a { color: inherit; }
+#calendar .fc-event.is-holiday-label { border-color: #1f9d5c; font-weight: 600; }

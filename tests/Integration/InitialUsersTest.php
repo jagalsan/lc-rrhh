@@ -63,7 +63,7 @@ final class InitialUsersTest extends DatabaseTestCase
         $this->migrate();
         $this->migrate();
 
-        self::assertSame(14, $this->rowCount('holidays'));
+        self::assertSame(28, $this->rowCount('holidays'));
         self::assertSame(12, $this->rowCount('absence_types'));
     }
 }

@@ -59,11 +59,18 @@ final class CalendarController
         }
         foreach ($data['holidays'] as $holiday) {
             $events[] = [
-                'title' => $holiday->name,
                 'start' => $holiday->date->toString(),
                 'allDay' => true,
                 'display' => 'background',
                 'classNames' => ['is-holiday'],
+            ];
+            $events[] = [
+                'title' => 'Festivo: ' . $holiday->name,
+                'start' => $holiday->date->toString(),
+                'allDay' => true,
+                'color' => '#3ED181',
+                'textColor' => '#000000',
+                'classNames' => ['is-holiday-label'],
             ];
         }
 
