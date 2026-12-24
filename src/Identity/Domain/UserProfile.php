@@ -21,6 +21,7 @@ final class UserProfile
         public readonly ?LocalDate $endDate,
         public readonly float $vacationDaysPerYear,
         public readonly bool $active,
+        public readonly ?int $hourlyCostCents = null,
     ) {
     }
 }

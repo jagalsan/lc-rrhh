@@ -24,7 +24,7 @@ final class PdoUserRepository implements UserRepository, PasswordStore, SessionI
 {
     private const COLUMNS = 'id, name, username, email, password_hash, must_change_password, tracks_time,
         role, relationship, active, session_version, start_date, end_date, weekly_hours, workdays,
-        vacation_days_per_year, privacy_accepted_at';
+        vacation_days_per_year, privacy_accepted_at, hourly_cost_cents';
 
     public function __construct(private readonly PDO $pdo, private readonly Clock $clock)
     {
@@ -64,13 +64,13 @@ final class PdoUserRepository implements UserRepository, PasswordStore, SessionI
     {
         $this->pdo->prepare(
             'INSERT INTO users (name, username, email, tracks_time, role, relationship, weekly_hours, workdays,
-                start_date, end_date, vacation_days_per_year, active, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                start_date, end_date, vacation_days_per_year, active, hourly_cost_cents, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )->execute([
             $profile->name, $username, $profile->email, (int) $profile->tracksTime, $profile->role->value,
             $profile->relationship->value, $profile->weeklyHours, implode(',', $profile->workdays),
             $profile->startDate?->toString(), $profile->endDate?->toString(), $profile->vacationDaysPerYear,
-            (int) $profile->active, DatabaseTime::toDatabase($this->clock->now()),
+            (int) $profile->active, $profile->hourlyCostCents, DatabaseTime::toDatabase($this->clock->now()),
         ]);
 
         return (int) $this->pdo->lastInsertId();
@@ -81,13 +81,13 @@ final class PdoUserRepository implements UserRepository, PasswordStore, SessionI
         $this->pdo->prepare(
             'UPDATE users SET name = ?, email = ?, tracks_time = ?, role = ?, relationship = ?, weekly_hours = ?,
                 workdays = ?, start_date = ?, end_date = ?, vacation_days_per_year = ?, active = ?,
-                session_version = session_version + IF(? = 0, 1, 0)
+                hourly_cost_cents = ?, session_version = session_version + IF(? = 0, 1, 0)
              WHERE id = ?'
         )->execute([
             $profile->name, $profile->email, (int) $profile->tracksTime, $profile->role->value,
             $profile->relationship->value, $profile->weeklyHours, implode(',', $profile->workdays),
             $profile->startDate?->toString(), $profile->endDate?->toString(), $profile->vacationDaysPerYear,
-            (int) $profile->active, (int) $profile->active, $userId,
+            (int) $profile->active, $profile->hourlyCostCents, (int) $profile->active, $userId,
         ]);
     }
 
@@ -145,6 +145,7 @@ final class PdoUserRepository implements UserRepository, PasswordStore, SessionI
             array_map('intval', explode(',', (string) $row['workdays'])),
             (float) $row['vacation_days_per_year'],
             $row['privacy_accepted_at'] === null ? null : DatabaseTime::fromDatabase((string) $row['privacy_accepted_at']),
+            $row['hourly_cost_cents'] === null ? null : (int) $row['hourly_cost_cents'],
         );
     }
 }

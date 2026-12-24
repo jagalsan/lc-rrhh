@@ -105,6 +105,7 @@ final class PeopleController
             $date($request->input('end_date')),
             $decimal($request->input('vacation_days_per_year')),
             $request->input('active') === '1',
+            $request->input('hourly_cost') === '' ? null : (int) round($decimal($request->input('hourly_cost')) * 100),
         );
     }
 }

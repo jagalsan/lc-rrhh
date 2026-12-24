@@ -29,6 +29,7 @@ final class User
         public readonly array $workdays = [1, 2, 3, 4, 5],
         public readonly float $vacationDaysPerYear = 30.0,
         public readonly ?DateTimeImmutable $privacyAcceptedAt = null,
+        public readonly ?int $hourlyCostCents = null,
     ) {
     }
 

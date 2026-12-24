@@ -44,6 +44,17 @@ use LaCochera\Identity\Presentation\AccessController;
 use LaCochera\Identity\Presentation\AuthController;
 use LaCochera\Identity\Presentation\PeopleController;
 use LaCochera\Identity\Presentation\SessionAuthenticator;
+use LaCochera\Projects\Application\BuildCapacityReport;
+use LaCochera\Projects\Application\BuildProjectReport;
+use LaCochera\Projects\Application\ListAllocations;
+use LaCochera\Projects\Application\ManageProjects;
+use LaCochera\Projects\Application\ManageServices;
+use LaCochera\Projects\Application\SaveAllocation;
+use LaCochera\Projects\Infrastructure\PdoAllocationRepository;
+use LaCochera\Projects\Infrastructure\PdoProjectRepository;
+use LaCochera\Projects\Infrastructure\PdoServiceRepository;
+use LaCochera\Projects\Presentation\AdminProjectController;
+use LaCochera\Projects\Presentation\AllocationController;
 use LaCochera\Shared\Domain\Mailer;
 use LaCochera\Shared\Infrastructure\Config;
 use LaCochera\Shared\Infrastructure\DatabaseConnection;
@@ -97,6 +108,9 @@ final class Application
     private readonly MailAbsenceNotifier $absenceNotifier;
     private readonly Mailer $mailer;
     private readonly PdoAuthTokens $authTokens;
+    private readonly PdoProjectRepository $projects;
+    private readonly PdoServiceRepository $services;
+    private readonly PdoAllocationRepository $allocations;
     private readonly AbsenceBackedNonWorkingDays $nonWorkingDays;
     private readonly Session $session;
     private readonly Csrf $csrf;
@@ -118,6 +132,9 @@ final class Application
         $this->holidays = new PdoHolidayRepository($this->pdo);
         $this->mailer = $this->createMailer();
         $this->authTokens = new PdoAuthTokens($this->pdo);
+        $this->projects = new PdoProjectRepository($this->pdo);
+        $this->services = new PdoServiceRepository($this->pdo);
+        $this->allocations = new PdoAllocationRepository($this->pdo);
         $this->absenceNotifier = new MailAbsenceNotifier($this->mailer, $this->users, $this->users, $this->absenceTypes, $this->baseUrl());
         $this->nonWorkingDays = new AbsenceBackedNonWorkingDays($this->holidays, $this->absences);
         $this->session = new Session();
@@ -288,6 +305,32 @@ final class Application
     public function adminRequestsController(): AdminRequestsController
     {
         return new AdminRequestsController($this->listAbsences(), $this->reviewTimeEntries(), $this->correctionRequests(), new ListUsers($this->users), $this->view);
+    }
+
+    public function allocationController(): AllocationController
+    {
+        return new AllocationController(
+            new SaveAllocation($this->allocations, $this->projects, $this->services, $this->clock),
+            new ListAllocations($this->allocations),
+            new ManageProjects($this->projects),
+            new ManageServices($this->services),
+            $this->clock,
+            $this->view,
+            $this->forms,
+        );
+    }
+
+    public function adminProjectController(): AdminProjectController
+    {
+        return new AdminProjectController(
+            new ManageProjects($this->projects),
+            new ManageServices($this->services),
+            new BuildProjectReport($this->allocations),
+            new BuildCapacityReport($this->users, $this->allocations, $this->absences),
+            $this->clock,
+            $this->view,
+            $this->forms,
+        );
     }
 
     public function migrateController(): MigrateController

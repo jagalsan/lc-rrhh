@@ -210,3 +210,7 @@ tfoot th, tfoot td { font-weight: 700; border-top: 2px solid var(--color-border)
 .hero .clock__choices { margin-top: 1.5rem; }
 .hero > p:last-child { margin-top: 1.5rem; }
 .hero .flash { margin-bottom: 1.5rem; }
+
+.project-dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .4em; vertical-align: baseline; }
+.table-actions { white-space: nowrap; }
+.table-actions form { display: inline; }

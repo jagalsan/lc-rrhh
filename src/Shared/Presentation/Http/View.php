@@ -122,6 +122,11 @@ final class View
         return Duration::format($minutes);
     }
 
+    public function euros(int $cents): string
+    {
+        return number_format($cents / 100, 2, ',', '.') . ' €';
+    }
+
     public function days(float $days): string
     {
         return rtrim(rtrim(number_format($days, 1, ',', ''), '0'), ',');

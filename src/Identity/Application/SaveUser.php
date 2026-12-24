@@ -59,6 +59,9 @@ final class SaveUser
         if ($profile->vacationDaysPerYear < 0 || $profile->vacationDaysPerYear > self::MAX_VACATION_DAYS) {
             throw new InvalidUserDataException('Los días de vacaciones deben estar entre 0 y ' . (int) self::MAX_VACATION_DAYS . '.');
         }
+        if ($profile->hourlyCostCents !== null && $profile->hourlyCostCents < 0) {
+            throw new InvalidUserDataException('El coste por hora no puede ser negativo.');
+        }
         if ($profile->workdays === [] || array_diff($profile->workdays, self::ISO_WEEKDAYS) !== []) {
             throw new InvalidUserDataException('Elige al menos un día laborable.');
         }

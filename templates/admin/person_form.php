@@ -39,6 +39,7 @@ $workdays = $person?->workdays ?? [1, 2, 3, 4, 5];
             <div class="field"><label for="weekly_hours">Jornada semanal (horas)</label><input id="weekly_hours" name="weekly_hours" type="text" inputmode="decimal" value="<?= $value('weekly_hours', $this->days($person?->weeklyHours ?? 40.0)) ?>"></div>
             <div class="field"><label for="vacation_days_per_year">Vacaciones al año (días naturales)</label><input id="vacation_days_per_year" name="vacation_days_per_year" type="text" inputmode="decimal" value="<?= $value('vacation_days_per_year', $this->days($person?->vacationDaysPerYear ?? 30.0)) ?>"></div>
         </div>
+        <div class="field"><label for="hourly_cost">Coste por hora en € (solo socios lo ven; vacío = sin coste)</label><input id="hourly_cost" name="hourly_cost" type="text" inputmode="decimal" value="<?= $value('hourly_cost', $person?->hourlyCostCents === null ? '' : $this->days($person->hourlyCostCents / 100)) ?>"></div>
         <fieldset class="field"><legend>Días laborables</legend>
             <?php foreach ($dayNames as $number => $name) : ?>
                 <label><input type="checkbox" name="workdays[]" value="<?= $number ?>"<?= $this->flag(in_array($number, $workdays, true), ' checked') ?>> <?= $name ?></label>

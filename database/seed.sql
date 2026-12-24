@@ -43,3 +43,28 @@ INSERT IGNORE INTO holidays (holiday_date, name, scope) VALUES
 ('2026-12-07', 'Día de la Constitución (traslado del 6 de diciembre)', 'andalucia'),
 ('2026-07-27', 'Fiesta local de Roquetas de Mar', 'local'),
 ('2026-10-07', 'Fiesta local de Roquetas de Mar', 'local');
+
+INSERT IGNORE INTO services (name, active, sort_order) VALUES
+('Gestión interna', 1, 10),
+('Redes sociales', 1, 20),
+('SEO', 1, 30),
+('Ads / SEM', 1, 40),
+('Diseño web', 1, 50),
+('Contenidos', 1, 60),
+('Branding', 1, 70),
+('Email marketing', 1, 80),
+('Consultoría', 1, 90),
+('Otros', 1, 100);
+
+INSERT IGNORE INTO projects (name, client_name, internal, color, sort_order, created_at) VALUES
+('La Cochera', 'La Cochera Studio', 1, '#FF3D00', 10, NOW()),
+('Mibo Almería', 'Mibo Almería', 0, '#2A9D8F', 20, NOW()),
+('Wow Printer', 'Wow Printer', 0, '#457B9D', 30, NOW()),
+('Footy', 'Footy', 0, '#3ED181', 40, NOW()),
+('Grupo Tracatá', 'Grupo Tracatá', 0, '#F7B801', 50, NOW()),
+('Búcaros', 'Búcaros', 0, '#C77DFF', 60, NOW()),
+('Galo Sport', 'Galo Sport', 0, '#1D3557', 70, NOW()),
+('Athletes Fitness Zone', 'Athletes Fitness Zone', 0, '#8E3B46', 80, NOW()),
+('Copi Sur', 'Copi Sur', 0, '#6C757D', 90, NOW()),
+('Amparo Montoya Abogados', 'Amparo Montoya Abogados', 0, '#4F5D75', 100, NOW()),
+('Chanío Perfumes', 'Chanío Perfumes', 0, '#FF8A5C', 110, NOW());

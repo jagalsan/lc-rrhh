@@ -11,10 +11,15 @@ $personal = [
     ['/calendar', 'Calendario', 'calendar'],
     ['/absences', 'Mis ausencias', 'sun'],
     ['/time', 'Mi jornada', 'clock'],
+    ['/allocations', 'Mis horas', 'briefcase'],
     ['/record', 'Mi registro', 'file'],
 ];
 $administration = [
     ['/admin/requests', 'Solicitudes', 'inbox'],
+    ['/admin/projects', 'Proyectos', 'briefcase'],
+    ['/admin/services', 'Servicios', 'tag'],
+    ['/admin/report/projects', 'Rentabilidad', 'euro'],
+    ['/admin/capacity', 'Capacidad', 'gauge'],
     ['/admin/time', 'Fichajes', 'users'],
     ['/admin/incidents', 'Incidencias', 'alert'],
     ['/admin/people', 'Personas', 'users'],

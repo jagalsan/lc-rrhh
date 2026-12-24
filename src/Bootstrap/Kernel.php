@@ -97,6 +97,8 @@ final class Kernel
         $people = $this->app->peopleController();
         $access = $this->app->accessController();
         $requests = $this->app->adminRequestsController();
+        $allocations = $this->app->allocationController();
+        $adminProjects = $this->app->adminProjectController();
         $pending = Access::SignedInEvenIfPasswordChangeIsPending;
         $member = Access::SignedIn;
         $admin = Access::Admin;
@@ -133,6 +135,15 @@ final class Kernel
             Route::signedIn('POST', '/absences/cancel', $member, $absences->cancel(...)),
             Route::signedIn('GET', '/calendar', $member, $calendar->index(...)),
             Route::signedIn('GET', '/calendar/events', $member, $calendar->events(...)),
+            Route::signedIn('GET', '/allocations', $member, $allocations->index(...)),
+            Route::signedIn('POST', '/allocations', $member, $allocations->save(...)),
+            Route::signedIn('POST', '/allocations/delete', $member, $allocations->remove(...)),
+            Route::signedIn('GET', '/admin/projects', $admin, $adminProjects->projects(...)),
+            Route::signedIn('POST', '/admin/projects', $admin, $adminProjects->saveProject(...)),
+            Route::signedIn('GET', '/admin/services', $admin, $adminProjects->services(...)),
+            Route::signedIn('POST', '/admin/services', $admin, $adminProjects->saveService(...)),
+            Route::signedIn('GET', '/admin/report/projects', $admin, $adminProjects->report(...)),
+            Route::signedIn('GET', '/admin/capacity', $admin, $adminProjects->capacity(...)),
             Route::signedIn('GET', '/admin/requests', $admin, $requests->index(...)),
             Route::signedIn('POST', '/admin/absences/decide', $admin, $adminAbsences->decide(...)),
             Route::signedIn('POST', '/admin/time/decide', $admin, $adminTime->decide(...)),
