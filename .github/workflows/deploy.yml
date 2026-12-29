@@ -51,7 +51,9 @@ jobs:
     needs: quality
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    # A single site exists for now, so both branches deploy with the same secrets.
+    # When a separate production site exists, restore: github.ref_name == 'main' && 'production' || 'staging'
+    environment: staging
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
