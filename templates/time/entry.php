@@ -25,13 +25,13 @@ $describe = static function (?array $values) use ($fieldNames): string {
         <?php if ($entry->note !== '') : ?><br>Motivo: <?= $this->e($entry->note) ?><?php endif; ?></p>
 </section>
 
-<?php if (!$user->isAdmin() && $entry->userId === $user->id && !$entry->isOpen()) : ?>
+<?php if (!$user->isAdmin() && $entry->userId === $user->id) : ?>
 <section class="card">
     <h2>Pedir una corrección</h2>
     <?php if ($correctionPending) : ?>
         <p class="notice">Ya hay una petición de corrección pendiente para este fichaje.</p>
     <?php else : ?>
-        <p>¿Algo no cuadra? Propón los valores correctos y explica el motivo. El fichaje no cambia hasta que un admin lo apruebe.</p>
+        <p>¿Algo no cuadra? Propón los valores correctos y explica el motivo. El fichaje no cambia hasta que un admin lo apruebe.<?php if ($entry->isOpen()) : ?> Como la jornada sigue abierta, la hora de fin es obligatoria para cerrarla con la hora real.<?php endif; ?></p>
         <form method="post" action="/time/correction">
             <?= $this->csrfField() ?>
             <input type="hidden" name="id" value="<?= (int) $entry->id ?>">

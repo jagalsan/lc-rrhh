@@ -15,7 +15,7 @@ use LaCochera\TimeTracking\Domain\CorrectionRepository;
 use LaCochera\TimeTracking\Domain\CorrectionRequest;
 use LaCochera\TimeTracking\Domain\EntryMode;
 use LaCochera\TimeTracking\Domain\Exception\CorrectionAlreadyRequestedException;
-use LaCochera\TimeTracking\Domain\Exception\EntryStillOpenException;
+use LaCochera\TimeTracking\Domain\Exception\InvalidTimeRangeException;
 use LaCochera\TimeTracking\Domain\Exception\ReasonRequiredException;
 use LaCochera\TimeTracking\Domain\TimeEntryRepository;
 
@@ -41,8 +41,9 @@ final class CorrectionRequests
         if ($entry->userId !== $person->id) {
             throw new NotAuthorizedException();
         }
-        if ($entry->isOpen()) {
-            throw new EntryStillOpenException();
+        if ($entry->isOpen() && $endTime === '') {
+            // A forgotten clock-out must be closed with the real end time; leaving it open again fixes nothing.
+            throw new InvalidTimeRangeException('La jornada sigue abierta: indica la hora real de salida para cerrarla.');
         }
         if ($this->corrections->hasPendingForEntry($entryId)) {
             throw new CorrectionAlreadyRequestedException();

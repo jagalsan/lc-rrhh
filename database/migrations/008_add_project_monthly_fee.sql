@@ -1,0 +1,1 @@
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS monthly_fee_cents INT UNSIGNED NULL;

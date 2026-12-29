@@ -179,7 +179,7 @@ final class ProjectUseCasesTest extends TestCase
     public function testProjectReportIsAdminOnly(): void
     {
         $employee = $this->users->add(2, 'Chenoa');
-        $report = new BuildProjectReport($this->allocations);
+        $report = new BuildProjectReport($this->allocations, $this->projects);
 
         $this->expectException(NotAuthorizedException::class);
         $report->execute($employee, LocalDate::fromString('2026-12-01'), LocalDate::fromString('2026-12-31'));

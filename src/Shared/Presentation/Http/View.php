@@ -56,6 +56,12 @@ final class View
         return $this->oldInput[$key] ?? $default;
     }
 
+    /** @return string short weekday name, e.g. "mar" */
+    public function weekday(LocalDate $date): string
+    {
+        return ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'][$date->isoWeekday() - 1];
+    }
+
     public function date(?LocalDate $date): string
     {
         return $date === null ? '' : $date->display();

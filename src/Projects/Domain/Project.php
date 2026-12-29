@@ -16,6 +16,7 @@ final class Project
         public readonly ?int $hourlyRateCents,
         public readonly bool $active,
         public readonly int $sortOrder = 0,
+        public readonly ?int $monthlyFeeCents = null,
     ) {
     }
 }

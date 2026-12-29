@@ -13,21 +13,20 @@
     </thead>
     <tbody>
     <?php foreach ($summary->days as $day) : ?>
-        <tr>
-            <th scope="row"><?= $this->e($this->date($day->date)) ?></th>
+        <tr<?= $this->flag($day->date->isWeekend(), ' class="row-weekend"') ?>>
+            <th scope="row"><span class="day-cell"><span class="day-cell__weekday"><?= $this->e($this->weekday($day->date)) ?></span><?= $this->e($this->date($day->date)) ?></span></th>
             <td>
                 <?php foreach ($day->entries as $entry) : ?>
-                    <div>
+                    <span class="punch">
                         <a href="/time/entry?id=<?= (int) $entry->id ?>"><?= $this->e($this->time($entry->startedAt)) ?>–<?= $entry->endedAt === null ? '…' : $this->e($this->time($entry->endedAt)) ?></a>
-                        · <?= $this->e($this->label($entry->mode)) ?>
-                        <?php if ($entry->breakMinutes > 0) : ?>· pausa <?= (int) $entry->breakMinutes ?> min<?php endif; ?>
+                        <span class="muted"><?= $this->e($this->label($entry->mode)) ?><?php if ($entry->breakMinutes > 0) : ?> · pausa <?= (int) $entry->breakMinutes ?> min<?php endif; ?></span>
                         <?php if (!$entry->countsTowardsHours()) : ?><?= $this->badge($entry->status) ?><?php endif; ?>
-                    </div>
+                    </span>
                 <?php endforeach; ?>
                 <?php if ($day->entries === []) : ?><span class="muted">Sin fichajes</span><?php endif; ?>
             </td>
-            <td><?= $this->e($this->minutes($day->workedMinutes)) ?></td>
-            <?php if ($showExpected) : ?><td><?= $this->e($this->minutes($day->expectedMinutes)) ?></td><?php endif; ?>
+            <td class="num"><?= $this->e($this->minutes($day->workedMinutes)) ?></td>
+            <?php if ($showExpected) : ?><td class="num"><?= $this->e($this->minutes($day->expectedMinutes)) ?></td><?php endif; ?>
         </tr>
     <?php endforeach; ?>
     <?php if ($summary->days === []) : ?>

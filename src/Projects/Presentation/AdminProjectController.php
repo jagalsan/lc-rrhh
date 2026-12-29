@@ -45,6 +45,7 @@ final class AdminProjectController
     public function saveProject(Request $request, User $user): Response
     {
         $rate = str_replace(',', '.', $request->input('hourly_rate'));
+        $fee = str_replace(',', '.', $request->input('monthly_fee'));
         try {
             $this->projects->save($user, new Project(
                 $request->inputInt('id') ?? 0,
@@ -55,6 +56,7 @@ final class AdminProjectController
                 $rate === '' ? null : (int) round(((float) $rate) * 100),
                 $request->input('active') === '1',
                 (int) $request->input('sort_order'),
+                $fee === '' ? null : (int) round(((float) $fee) * 100),
             ));
         } catch (DomainException $error) {
             return $this->forms->failure($request, $error, '/admin/projects');
@@ -93,8 +95,7 @@ final class AdminProjectController
 
         return $this->view->render('admin/project_report', [
             'period' => $period,
-            'rows' => $this->report->execute($user, $period->from, $period->to),
-        ], $user, 'Rentabilidad');
+        ] + $this->report->execute($user, $period->from, $period->to), $user, 'Rentabilidad');
     }
 
     public function capacity(Request $request, User $user): Response

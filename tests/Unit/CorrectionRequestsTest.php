@@ -20,7 +20,7 @@ use LaCochera\TimeTracking\Domain\CorrectionRequest;
 use LaCochera\TimeTracking\Domain\EntryMode;
 use LaCochera\TimeTracking\Domain\Exception\CorrectionAlreadyRequestedException;
 use LaCochera\TimeTracking\Domain\Exception\CorrectionNotPendingException;
-use LaCochera\TimeTracking\Domain\Exception\EntryStillOpenException;
+use LaCochera\TimeTracking\Domain\Exception\InvalidTimeRangeException;
 use LaCochera\TimeTracking\Domain\Exception\ReasonRequiredException;
 use LaCochera\TimeTracking\Domain\TimeEntry;
 use PHPUnit\Framework\TestCase;
@@ -105,7 +105,7 @@ final class CorrectionRequestsTest extends TestCase
         $this->request();
     }
 
-    public function testReasonIsMandatoryAndOpenEntriesCannotBeCorrectedByEmployees(): void
+    public function testReasonIsMandatoryAndOpenEntriesNeedAnEndTime(): void
     {
         try {
             $this->request(1, ' ');
@@ -114,8 +114,24 @@ final class CorrectionRequestsTest extends TestCase
         }
         $this->store->add(TimeEntry::clockIn(2, new DateTimeImmutable('2027-03-10 09:00', new DateTimeZone('Europe/Madrid')), EntryMode::Office));
 
-        $this->expectException(EntryStillOpenException::class);
-        $this->service->request($this->users->get(2), 2, LocalDate::fromString('2027-03-10'), '09:00', '10:00', 0, EntryMode::Office, 'x');
+        $this->expectException(InvalidTimeRangeException::class);
+        $this->service->request($this->users->get(2), 2, LocalDate::fromString('2027-03-10'), '09:00', '', 0, EntryMode::Office, 'x');
+    }
+
+    public function testAnOpenEntryCanBeCorrectedToCloseItAfterApproval(): void
+    {
+        $zone = new DateTimeZone('Europe/Madrid');
+        $this->store->add(TimeEntry::clockIn(2, new DateTimeImmutable('2027-03-09 09:00', $zone), EntryMode::Office));
+        $request = $this->service->request($this->users->get(2), 2, LocalDate::fromString('2027-03-09'), '09:00', '18:00', 30, EntryMode::Office, 'Se me olvidó fichar la salida');
+
+        self::assertTrue($this->store->get(2)->isOpen());
+
+        $this->service->approve($this->users->get(9), $request->id, '');
+
+        $entry = $this->store->get(2);
+        self::assertFalse($entry->isOpen());
+        self::assertSame('18:00', $entry->endedAt?->format('H:i'));
+        self::assertSame(8 * 60 + 30, $entry->workedMinutes(new DateTimeImmutable('2027-03-10', $zone)));
     }
 
     public function testEmployeesCannotDecide(): void

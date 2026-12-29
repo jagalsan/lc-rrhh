@@ -38,21 +38,21 @@ final class PdoProjectRepository implements ProjectRepository
     {
         if ($project->id === 0) {
             $this->pdo->prepare(
-                'INSERT INTO projects (name, client_name, internal, color, hourly_rate_cents, active, sort_order, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())'
+                'INSERT INTO projects (name, client_name, internal, color, hourly_rate_cents, monthly_fee_cents, active, sort_order, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())'
             )->execute([
                 $project->name, $project->clientName, (int) $project->internal, $project->color,
-                $project->hourlyRateCents, (int) $project->active, $project->sortOrder,
+                $project->hourlyRateCents, $project->monthlyFeeCents, (int) $project->active, $project->sortOrder,
             ]);
 
             return;
         }
         $this->pdo->prepare(
-            'UPDATE projects SET name = ?, client_name = ?, internal = ?, color = ?, hourly_rate_cents = ?, active = ?, sort_order = ?
+            'UPDATE projects SET name = ?, client_name = ?, internal = ?, color = ?, hourly_rate_cents = ?, monthly_fee_cents = ?, active = ?, sort_order = ?
              WHERE id = ?'
         )->execute([
             $project->name, $project->clientName, (int) $project->internal, $project->color,
-            $project->hourlyRateCents, (int) $project->active, $project->sortOrder, $project->id,
+            $project->hourlyRateCents, $project->monthlyFeeCents, (int) $project->active, $project->sortOrder, $project->id,
         ]);
     }
 
@@ -68,6 +68,7 @@ final class PdoProjectRepository implements ProjectRepository
             $row['hourly_rate_cents'] === null ? null : (int) $row['hourly_rate_cents'],
             (bool) $row['active'],
             (int) $row['sort_order'],
+            $row['monthly_fee_cents'] === null ? null : (int) $row['monthly_fee_cents'],
         );
     }
 }

@@ -16,13 +16,13 @@ foreach ($people as $candidate) {
 ?>
 <section class="card">
     <h1>Fichajes</h1>
+    <nav class="chip-row" aria-label="Persona">
+        <?php foreach ($people as $candidate) : ?>
+            <a class="chip<?= $candidate->id === $personId ? ' is-active' : '' ?>" href="<?= $this->e($this->url('/admin/time', ['user' => $candidate->id, 'period' => $period->kind, 'date' => $period->anchor->toString()])) ?>"<?= $this->flag($candidate->id === $personId, ' aria-current="true"') ?>><?= $this->e($candidate->name) ?><?= $candidate->active ? '' : ' (baja)' ?></a>
+        <?php endforeach; ?>
+    </nav>
     <form method="get" action="/admin/time" class="filters">
-        <div class="field"><label for="user">Persona</label>
-            <select id="user" name="user">
-                <?php foreach ($people as $candidate) : ?>
-                    <option value="<?= (int) $candidate->id ?>"<?= $this->flag($candidate->id === $personId, ' selected') ?>><?= $this->e($candidate->name) ?></option>
-                <?php endforeach; ?>
-            </select></div>
+        <input type="hidden" name="user" value="<?= (int) $personId ?>">
         <div class="field"><label for="period">Periodo</label>
             <select id="period" name="period">
                 <?php foreach (['day' => 'Día', 'week' => 'Semana', 'month' => 'Mes'] as $kind => $label) : ?>

@@ -21,7 +21,7 @@ foreach ($projects as $p) {
             <tr>
                 <th scope="row"><span class="project-dot" style="background: <?= $this->e($project->color) ?>"></span><?= $this->e($project->name) ?></th>
                 <td><?= $this->e($project->clientName) ?></td>
-                <td><?= $project->hourlyRateCents === null ? '—' : $this->e($this->euros($project->hourlyRateCents)) ?></td>
+                <td><?= $project->hourlyRateCents === null ? ($project->monthlyFeeCents === null ? '—' : $this->e($this->euros($project->monthlyFeeCents)) . '/mes') : $this->e($this->euros($project->hourlyRateCents)) ?></td>
                 <td><?= $project->internal ? 'Interno' : 'Cliente' ?></td>
                 <td><?= $project->active ? 'Sí' : 'No' ?></td>
                 <td><a class="button button--link" href="/admin/projects?id=<?= (int) $project->id ?>">Editar</a></td>
@@ -38,7 +38,8 @@ foreach ($projects as $p) {
         <div class="field"><label for="name">Nombre</label><input id="name" name="name" type="text" value="<?= $this->e($this->old('name', $current?->name ?? '')) ?>" required></div>
         <div class="field"><label for="client_name">Cliente</label><input id="client_name" name="client_name" type="text" value="<?= $this->e($this->old('client_name', $current?->clientName ?? '')) ?>"></div>
         <div class="field"><label for="color">Color</label><input id="color" name="color" type="color" value="<?= $this->e($this->old('color', $current?->color ?? '#FF3D00')) ?>"></div>
-        <div class="field"><label for="hourly_rate">Tarifa €/h (vacío = sin tarifa)</label><input id="hourly_rate" name="hourly_rate" type="text" inputmode="decimal" value="<?= $this->e($this->old('hourly_rate', $current?->hourlyRateCents === null ? '' : $this->days($current->hourlyRateCents / 100))) ?>"></div>
+        <div class="field"><label for="hourly_rate">Tarifa €/h (si se cobra por horas)</label><input id="hourly_rate" name="hourly_rate" type="text" inputmode="decimal" value="<?= $this->e($this->old('hourly_rate', $current?->hourlyRateCents === null ? '' : $this->days($current->hourlyRateCents / 100))) ?>"></div>
+        <div class="field"><label for="monthly_fee">Fee mensual en € (si cobra cuota fija)</label><input id="monthly_fee" name="monthly_fee" type="text" inputmode="decimal" value="<?= $this->e($this->old('monthly_fee', $current?->monthlyFeeCents === null ? '' : $this->days($current->monthlyFeeCents / 100))) ?>"></div>
         <div class="field"><label for="sort_order">Orden</label><input id="sort_order" name="sort_order" type="number" value="<?= $this->e($this->old('sort_order', (string) ($current?->sortOrder ?? 0))) ?>"></div>
         <label><input type="checkbox" name="internal" value="1"<?= $this->flag($this->old('internal', ($current?->internal ?? false) ? '1' : '0') === '1', ' checked') ?>> Interno (La Cochera)</label>
         <label><input type="checkbox" name="active" value="1"<?= $this->flag($this->old('active', ($current?->active ?? true) ? '1' : '0') === '1', ' checked') ?>> Activo</label>
