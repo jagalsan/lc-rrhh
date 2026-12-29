@@ -28,3 +28,9 @@
 #calendar a { color: inherit; }
 #calendar .fc-list { border-radius: 12px; overflow: hidden; border: 1px solid var(--color-border); }
 #calendar .fc-list-day-cushion { background: #f5f3f1; }
+#calendar .fc-list-day-cushion a { color: #4a4a4a; font-weight: 600; }
+#calendar .fc-list-event { color: var(--color-ink-soft); box-shadow: none; border-width: 0; padding: 0; }
+#calendar .fc-list-event:hover td { background: #fdf9f6; }
+#calendar .fc-list-event-dot { border-width: 5px; }
+#calendar .fc-list-event-title a { color: var(--color-ink-soft); font-weight: 500; }
+#calendar .fc-list-empty { background: var(--color-surface); color: var(--color-ink-soft); }
