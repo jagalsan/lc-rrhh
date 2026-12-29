@@ -95,6 +95,11 @@ final class View
         return $path === '/' ? $this->currentPath === '/' : str_starts_with($this->currentPath, $path);
     }
 
+    public function isCurrentExact(string $path): bool
+    {
+        return $this->currentPath === $path;
+    }
+
     public function setCurrentPath(string $path): void
     {
         $this->currentPath = $path;

@@ -11,6 +11,7 @@ $personal = [
     ['/calendar', 'Calendario', 'calendar'],
     ['/absences', 'Mis ausencias', 'sun'],
     ['/time', 'Mi jornada', 'clock'],
+    ['/time/week', 'Mi semana', 'calendar'],
     ['/allocations', 'Mis horas', 'briefcase'],
     ['/notifications', 'Notificaciones', 'bell'],
     ['/record', 'Mi registro', 'file'],
@@ -30,8 +31,10 @@ $administration = [
     ['/admin/settings', 'Configuración', 'sliders'],
 ];
 $renderItems = function (array $items) {
+    $paths = array_column($items, 0);
+    $hasExact = in_array(true, array_map($this->isCurrentExact(...), $paths), true);
     foreach ($items as [$path, $label, $icon]) {
-        $current = $this->isCurrent($path);
+        $current = $hasExact ? $this->isCurrentExact($path) : $this->isCurrent($path);
         echo '<a class="nav-item' . ($current ? ' is-active' : '') . '" href="' . $this->e($path) . '"' . ($current ? ' aria-current="page"' : '') . '>'
             . '<span class="nav-item__icon">' . $this->icon($icon) . '</span><span>' . $this->e($label) . '</span>'
             . ($path === '/notifications' ? '<span class="nav-count" data-notif-count hidden></span>' : '')
