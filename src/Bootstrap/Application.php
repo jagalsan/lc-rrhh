@@ -226,6 +226,7 @@ final class Application
             $this->listAbsences(),
             $this->reviewTimeEntries(),
             $this->correctionRequests(),
+            $this->timeEntries,
             $this->clock,
             $this->view,
         );

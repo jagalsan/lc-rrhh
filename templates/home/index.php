@@ -5,8 +5,11 @@
  * @var \DateTimeImmutable $now
  * @var \LaCochera\TimeTracking\Application\ClockStatus $status
  * @var \LaCochera\Absences\Domain\VacationBalance $balance
+ * @var list<\LaCochera\Shared\Domain\LocalDate> $weekDays
+ * @var array<string, list<\LaCochera\TimeTracking\Domain\TimeEntry>> $weekByDay
  */
 $open = $status->openEntry;
+$today = \LaCochera\Shared\Domain\LocalDate::of($now);
 ?>
 <section class="hero" aria-labelledby="clock-title">
     <h1 id="clock-title">Hola, <?= $this->e($user->name) ?></h1>
@@ -68,6 +71,29 @@ $open = $status->openEntry;
         </div>
     </section>
 </div>
+
+<section class="card" aria-labelledby="myweek-title">
+    <div class="card__header">
+        <h2 id="myweek-title">Mi semana</h2>
+        <a class="button button--small button--ghost" href="/time/week">Editar semana</a>
+    </div>
+    <div class="week-strip">
+        <?php foreach ($weekDays as $day) : $entries = $weekByDay[$day->toString()] ?? []; $minutes = array_sum(array_map(static fn ($e) => $e->workedMinutes($now), $entries)); ?>
+            <a class="week-strip__day<?= $day->equals($today) ? ' is-today' : '' ?><?= $day->isWeekend() ? ' is-weekend' : '' ?>" href="/time/week?date=<?= $this->e($day->toString()) ?>">
+                <span class="week-strip__weekday"><?= $this->e($this->weekday($day)) ?></span>
+                <span class="week-strip__date"><?= $this->e($day->display()) ?></span>
+                <?php if ($entries === []) : ?>
+                    <span class="week-strip__hours muted"><?= $day->isAfter($today) ? '—' : 'sin fichaje' ?></span>
+                <?php else : ?>
+                    <?php foreach ($entries as $entry) : ?>
+                        <span class="week-strip__hours"><?= $this->e($entry->startedAt->format('H:i')) ?>–<?= $entry->endedAt === null ? '···' : $this->e($entry->endedAt->format('H:i')) ?></span>
+                    <?php endforeach; ?>
+                    <span class="week-strip__total"><?= $this->e($this->minutes($minutes)) ?></span>
+                <?php endif; ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</section>
 
 <?php if ($user->isAdmin()) : ?>
     <section class="card callout">

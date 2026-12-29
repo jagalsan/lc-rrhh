@@ -17,6 +17,7 @@ use LaCochera\TimeTracking\Application\CorrectionRequests;
 use LaCochera\TimeTracking\Application\GetClockStatus;
 use LaCochera\TimeTracking\Application\GetTimeSummary;
 use LaCochera\TimeTracking\Application\ReviewTimeEntries;
+use LaCochera\TimeTracking\Domain\TimeEntryQueries;
 
 final class HomeController
 {
@@ -27,6 +28,7 @@ final class HomeController
         private readonly ListAbsences $absences,
         private readonly ReviewTimeEntries $timeEntries,
         private readonly CorrectionRequests $corrections,
+        private readonly TimeEntryQueries $timeQueries,
         private readonly Clock $clock,
         private readonly View $view,
     ) {
@@ -38,8 +40,14 @@ final class HomeController
         $today = LocalDate::of($now);
         $week = Period::containing(Period::WEEK, $today);
         $month = Period::containing(Period::MONTH, $today);
+        $byDay = [];
+        foreach ($this->timeQueries->betweenDates([$user->id], $week->from, $week->to) as $entry) {
+            $byDay[$entry->workDate->toString()][] = $entry;
+        }
 
         return $this->view->render('home/index', [
+            'weekDays' => $week->from->through($week->to),
+            'weekByDay' => $byDay,
             'now' => $now,
             'status' => $this->clockStatus->execute($user->id),
             'todaySummary' => $this->summary->execute($user, $user->id, $today, $today),
