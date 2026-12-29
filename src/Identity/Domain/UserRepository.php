@@ -12,5 +12,8 @@ interface UserRepository
     public function findByUsername(string $username): User;
 
     /** @throws UserNotFoundException */
+    public function findByEmail(string $email): User;
+
+    /** @throws UserNotFoundException */
     public function get(int $id): User;
 }

@@ -7,7 +7,6 @@ namespace LaCochera\Tests\Integration;
 use DateTimeImmutable;
 use LaCochera\Identity\Domain\Exception\UserNotFoundException;
 use LaCochera\Identity\Infrastructure\PdoLoginAttemptLog;
-use LaCochera\Identity\Infrastructure\PdoUserRepository;
 use LaCochera\Tests\Support\DatabaseTestCase;
 
 final class PdoIdentityRepositoriesTest extends DatabaseTestCase
@@ -24,7 +23,7 @@ final class PdoIdentityRepositoriesTest extends DatabaseTestCase
     public function testFindsUsersAndReportsMissingOnes(): void
     {
         $id = $this->insertUser('lc.test');
-        $repository = new PdoUserRepository($this->pdo);
+        $repository = $this->userRepository();
 
         self::assertSame($id, $repository->findByUsername('lc.test')->id);
         $this->expectException(UserNotFoundException::class);
@@ -35,7 +34,7 @@ final class PdoIdentityRepositoriesTest extends DatabaseTestCase
     {
         $id = $this->insertUser('lc.test');
         $this->pdo->exec('UPDATE users SET must_change_password = 1');
-        $repository = new PdoUserRepository($this->pdo);
+        $repository = $this->userRepository();
 
         $version = $repository->replacePassword($id, 'new-hash');
 

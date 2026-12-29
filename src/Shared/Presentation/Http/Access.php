@@ -10,4 +10,5 @@ enum Access
     case SignedIn;
     case Admin;
     case SignedInEvenIfPasswordChangeIsPending;
+    case SignedInBeforePrivacyNotice;
 }

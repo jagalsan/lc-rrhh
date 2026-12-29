@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace LaCochera\Tests\Support;
 
+use DateTimeImmutable;
+use LaCochera\Identity\Infrastructure\PdoUserRepository;
 use LaCochera\Shared\Infrastructure\Config;
 use LaCochera\Shared\Infrastructure\DatabaseConnection;
 use LaCochera\Shared\Infrastructure\Migration\MigrationRunner;
@@ -37,9 +39,21 @@ abstract class DatabaseTestCase extends TestCase
         $this->migrate();
     }
 
+    protected function userRepository(): PdoUserRepository
+    {
+        return new PdoUserRepository($this->pdo, new FixedClock(new DateTimeImmutable('2027-01-01 10:00:00')));
+    }
+
     protected function migrate(): void
     {
         (new MigrationRunner($this->pdo, self::ROOT . '/database/migrations', self::ROOT . '/database/seed.sql'))->run();
+    }
+
+    protected function scalar(string $sql): mixed
+    {
+        $statement = $this->pdo->query($sql);
+
+        return $statement === false ? null : $statement->fetchColumn();
     }
 
     protected function rowCount(string $table): int

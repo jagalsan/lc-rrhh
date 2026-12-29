@@ -13,4 +13,5 @@
         </div>
         <button class="button button--block" type="submit">Entrar</button>
     </form>
+    <p><a href="/forgot">He olvidado mi contraseña</a></p>
 </section>

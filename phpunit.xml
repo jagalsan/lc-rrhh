@@ -6,13 +6,20 @@
     <testsuites>
         <testsuite name="unit"><directory>tests/Unit</directory></testsuite>
         <testsuite name="architecture"><directory>tests/Architecture</directory></testsuite>
+        <testsuite name="e2e"><directory>tests/EndToEnd</directory></testsuite>
         <testsuite name="integration"><directory>tests/Integration</directory></testsuite>
     </testsuites>
     <source>
         <include>
+            <directory>src/Shared/Domain</directory>
             <directory>src/Identity/Domain</directory>
             <directory>src/Identity/Application</directory>
-            <directory>src/Shared/Domain</directory>
+            <directory>src/TimeTracking/Domain</directory>
+            <directory>src/TimeTracking/Application</directory>
+            <directory>src/Absences/Domain</directory>
+            <directory>src/Absences/Application</directory>
+            <directory>src/Calendar/Domain</directory>
+            <directory>src/Calendar/Application</directory>
         </include>
     </source>
     <php>

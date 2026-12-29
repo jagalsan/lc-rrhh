@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS time_entry_corrections (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    entry_id BIGINT UNSIGNED NOT NULL,
+    requested_by BIGINT UNSIGNED NOT NULL,
+    requested_at DATETIME NOT NULL,
+    proposed_started_at DATETIME NOT NULL,
+    proposed_ended_at DATETIME NULL,
+    proposed_break_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    proposed_mode VARCHAR(10) NOT NULL,
+    reason TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    decided_by BIGINT UNSIGNED NULL,
+    decided_at DATETIME NULL,
+    decision_note TEXT NULL,
+    KEY idx_corrections_status (status),
+    KEY idx_corrections_entry (entry_id),
+    CONSTRAINT fk_corrections_entry FOREIGN KEY (entry_id) REFERENCES time_entries (id),
+    CONSTRAINT fk_corrections_requester FOREIGN KEY (requested_by) REFERENCES users (id),
+    CONSTRAINT fk_corrections_decider FOREIGN KEY (decided_by) REFERENCES users (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

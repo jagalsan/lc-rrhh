@@ -24,7 +24,7 @@ Run tests, PHPStan and format before every commit.
 - `src/Bootstrap`: composition root (`Application` wires dependencies by hand, `Kernel` routes and applies access control).
 - Enforced by `tests/Architecture/LayerDependencyTest.php`: the build fails if `Domain`/`Application` import anything else.
 
-Modules: `Identity` (done: login, password, sessions), `TimeTracking`, `Absences`, `Calendar` (planned), `Shared` (Clock, config, DB, HTTP plumbing). A new module must not require changes in existing ones.
+Modules: `Identity` (done: login, password, sessions), `TimeTracking`, `Absences`, `Calendar`, `Projects` (client/project hour imputation, billable flags, profitability and capacity reports), `Shared` (Clock, config, DB, HTTP plumbing). A new module must not require changes in existing ones.
 
 ## Conventions
 - `declare(strict_types=1)`, typed params and returns everywhere, PSR-12.
@@ -45,4 +45,8 @@ Modules: `Identity` (done: login, password, sessions), `TimeTracking`, `Absences
 `main` = production, `develop` = staging. Short feature branches into `develop` by PR; `develop` into `main` by PR. Small commits, English messages.
 
 ## Status
-M1 done (skeleton, login, forced password change, roles, migrations, CI/CD). Next: M2 time tracking and audit, M3 absences, M4 calendar and admin panel, M5 exports, emails (first access / password reset links), backups, security review. Planned but not yet built: `auth_tokens` flows, TOTP (`users.totp_secret` is ready), privacy notice acceptance (`users.privacy_accepted_at` is ready).
+Iteration 1 is feature complete: M1 base and login, M2 time tracking and audit, M3 absences and balances, M4 calendar and admin panel, M5 exports (CSV/PDF), emails (absence notices, first-access and reset links), backups, privacy notice. Iteration 2 adds project time imputation (`time_allocations`), billable/non-billable split, admin profitability (project rate vs `users.hourly_cost_cents`, admin-only money) and weekly capacity. Not built: TOTP (`users.totp_secret` is ready).
+
+Cross-module rules: `Identity` is the base module and may be imported by the others. `TimeTracking` never imports `Absences`; `Bootstrap/AbsenceBackedNonWorkingDays` adapts holidays and absences to its `NonWorkingDays` port. `Calendar` reads absences through its own `CalendarQueries`.
+
+Tests: `tests/Unit` (no DB, fakes in `tests/Support`), `tests/Integration` (MariaDB/MySQL via `TEST_DB_NAME`, drops all tables in that database), `tests/EndToEnd` (starts `php -S` against the test database), `tests/Architecture`.

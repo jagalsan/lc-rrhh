@@ -18,7 +18,7 @@ final class Config
     {
         Dotenv::createImmutable($rootDir)->safeLoad();
         $values = [];
-        foreach ($_ENV as $key => $value) {
+        foreach ([...$_ENV, ...getenv()] as $key => $value) {
             if (is_string($value)) {
                 $values[(string) $key] = $value;
             }
