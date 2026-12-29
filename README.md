@@ -54,6 +54,15 @@ Protect `main` in GitHub (Settings, Branches): require a pull request and the `L
 0 3 * * * /usr/bin/php /home/USER/domains/lacocherastudio.com/public_html/lctime/bin/backup.php
 ```
 
+## Notifications
+`php bin/notify.php` runs the automatic checks (missing clock-in and entries left open) and creates in-app notifications plus optional emails. Schedule it in the hosting cron, for example every 30 minutes:
+
+```
+*/30 * * * * /usr/bin/php /home/USER/domains/lacocherastudio.com/public_html/lctime/bin/notify.php
+```
+
+Thresholds and the email switch are managed in Administración → Configuración.
+
 Restore a backup (this replaces every table in the dump):
 
 ```bash

@@ -12,6 +12,7 @@ $personal = [
     ['/absences', 'Mis ausencias', 'sun'],
     ['/time', 'Mi jornada', 'clock'],
     ['/allocations', 'Mis horas', 'briefcase'],
+    ['/notifications', 'Notificaciones', 'bell'],
     ['/record', 'Mi registro', 'file'],
 ];
 $administration = [
@@ -26,12 +27,15 @@ $administration = [
     ['/admin/absence-types', 'Tipos de ausencia', 'tag'],
     ['/admin/holidays', 'Festivos', 'flag'],
     ['/admin/report/annual', 'Informe anual', 'chart'],
+    ['/admin/settings', 'Configuración', 'sliders'],
 ];
 $renderItems = function (array $items) {
     foreach ($items as [$path, $label, $icon]) {
         $current = $this->isCurrent($path);
         echo '<a class="nav-item' . ($current ? ' is-active' : '') . '" href="' . $this->e($path) . '"' . ($current ? ' aria-current="page"' : '') . '>'
-            . '<span class="nav-item__icon">' . $this->icon($icon) . '</span><span>' . $this->e($label) . '</span></a>';
+            . '<span class="nav-item__icon">' . $this->icon($icon) . '</span><span>' . $this->e($label) . '</span>'
+            . ($path === '/notifications' ? '<span class="nav-count" data-notif-count hidden></span>' : '')
+            . '</a>';
     }
 };
 ?>
@@ -53,6 +57,7 @@ $renderItems = function (array $items) {
     <header class="topbar">
         <button class="topbar__toggle" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú"><?= $this->icon('menu') ?></button>
         <a href="/"><img src="<?= $this->asset('/assets/logo.svg') ?>" alt="La Cochera Studio" height="22"></a>
+        <a class="topbar__bell" href="/notifications" aria-label="Notificaciones"><?= $this->icon('bell') ?><span class="nav-count" data-notif-count hidden></span></a>
     </header>
     <div class="backdrop" id="nav-backdrop" hidden></div>
     <aside class="sidebar" id="sidebar">

@@ -18,6 +18,7 @@ final class Kernel
         'X-Content-Type-Options' => 'nosniff',
         'Referrer-Policy' => 'same-origin',
         'Strict-Transport-Security' => 'max-age=31536000',
+        'X-Robots-Tag' => 'noindex, nofollow, noarchive',
         'Cache-Control' => 'no-store',
     ];
 
@@ -99,6 +100,7 @@ final class Kernel
         $requests = $this->app->adminRequestsController();
         $allocations = $this->app->allocationController();
         $adminProjects = $this->app->adminProjectController();
+        $notifications = $this->app->notificationController();
         $pending = Access::SignedInEvenIfPasswordChangeIsPending;
         $member = Access::SignedIn;
         $admin = Access::Admin;
@@ -138,6 +140,11 @@ final class Kernel
             Route::signedIn('GET', '/allocations', $member, $allocations->index(...)),
             Route::signedIn('POST', '/allocations', $member, $allocations->save(...)),
             Route::signedIn('POST', '/allocations/delete', $member, $allocations->remove(...)),
+            Route::signedIn('GET', '/notifications', $member, $notifications->index(...)),
+            Route::signedIn('POST', '/notifications/read', $member, $notifications->readAll(...)),
+            Route::signedIn('GET', '/notifications/badge', $member, $notifications->badge(...)),
+            Route::signedIn('GET', '/admin/settings', $admin, $notifications->settings(...)),
+            Route::signedIn('POST', '/admin/settings', $admin, $notifications->saveSettings(...)),
             Route::signedIn('GET', '/admin/projects', $admin, $adminProjects->projects(...)),
             Route::signedIn('POST', '/admin/projects', $admin, $adminProjects->saveProject(...)),
             Route::signedIn('GET', '/admin/services', $admin, $adminProjects->services(...)),

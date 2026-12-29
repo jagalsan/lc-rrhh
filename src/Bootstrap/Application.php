@@ -44,6 +44,14 @@ use LaCochera\Identity\Presentation\AccessController;
 use LaCochera\Identity\Presentation\AuthController;
 use LaCochera\Identity\Presentation\PeopleController;
 use LaCochera\Identity\Presentation\SessionAuthenticator;
+use LaCochera\Notifications\Application\ListNotifications;
+use LaCochera\Notifications\Application\MarkNotificationsRead;
+use LaCochera\Notifications\Application\RunNotificationChecks;
+use LaCochera\Notifications\Application\SaveNotificationSettings;
+use LaCochera\Notifications\Infrastructure\PdoNotificationRepository;
+use LaCochera\Notifications\Infrastructure\PdoSettingsRepository;
+use LaCochera\Notifications\Infrastructure\PdoWorkdayChecks;
+use LaCochera\Notifications\Presentation\NotificationController;
 use LaCochera\Projects\Application\BuildCapacityReport;
 use LaCochera\Projects\Application\BuildProjectReport;
 use LaCochera\Projects\Application\ListAllocations;
@@ -111,6 +119,9 @@ final class Application
     private readonly PdoProjectRepository $projects;
     private readonly PdoServiceRepository $services;
     private readonly PdoAllocationRepository $allocations;
+    private readonly PdoNotificationRepository $notifications;
+    private readonly PdoSettingsRepository $settings;
+    private readonly PdoWorkdayChecks $workdayChecks;
     private readonly AbsenceBackedNonWorkingDays $nonWorkingDays;
     private readonly Session $session;
     private readonly Csrf $csrf;
@@ -135,6 +146,9 @@ final class Application
         $this->projects = new PdoProjectRepository($this->pdo);
         $this->services = new PdoServiceRepository($this->pdo);
         $this->allocations = new PdoAllocationRepository($this->pdo);
+        $this->notifications = new PdoNotificationRepository($this->pdo);
+        $this->settings = new PdoSettingsRepository($this->pdo);
+        $this->workdayChecks = new PdoWorkdayChecks($this->pdo);
         $this->absenceNotifier = new MailAbsenceNotifier($this->mailer, $this->users, $this->users, $this->absenceTypes, $this->baseUrl());
         $this->nonWorkingDays = new AbsenceBackedNonWorkingDays($this->holidays, $this->absences);
         $this->session = new Session();
@@ -325,11 +339,34 @@ final class Application
         return new AdminProjectController(
             new ManageProjects($this->projects),
             new ManageServices($this->services),
-            new BuildProjectReport($this->allocations),
+            new BuildProjectReport($this->allocations, $this->projects),
             new BuildCapacityReport($this->users, $this->allocations, $this->absences),
             $this->clock,
             $this->view,
             $this->forms,
+        );
+    }
+
+    public function notificationController(): NotificationController
+    {
+        return new NotificationController(
+            new ListNotifications($this->notifications),
+            new MarkNotificationsRead($this->notifications, $this->clock),
+            new SaveNotificationSettings($this->settings),
+            $this->view,
+            $this->forms,
+        );
+    }
+
+    public function notificationChecks(): RunNotificationChecks
+    {
+        return new RunNotificationChecks(
+            $this->workdayChecks,
+            $this->notifications,
+            $this->settings,
+            $this->mailer,
+            $this->clock,
+            $this->baseUrl(),
         );
     }
 

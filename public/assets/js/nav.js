@@ -23,3 +23,30 @@
         }
     });
 }());
+
+(function () {
+    'use strict';
+
+    var badges = document.querySelectorAll('[data-notif-count]');
+    if (badges.length === 0) {
+        return;
+    }
+
+    function refresh() {
+        fetch('/notifications/badge', { credentials: 'same-origin' })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (data) {
+                if (!data) {
+                    return;
+                }
+                badges.forEach(function (badge) {
+                    badge.textContent = data.unread > 0 ? String(data.unread) : '';
+                    badge.hidden = data.unread === 0;
+                });
+            })
+            .catch(function () {});
+    }
+
+    refresh();
+    setInterval(refresh, 60000);
+}());
