@@ -92,6 +92,7 @@ use LaCochera\TimeTracking\Application\GetTimeSummary;
 use LaCochera\TimeTracking\Application\ListTimeIncidents;
 use LaCochera\TimeTracking\Application\RegisterPastWorkday;
 use LaCochera\TimeTracking\Application\ReviewTimeEntries;
+use LaCochera\TimeTracking\Application\SaveWeekEntry;
 use LaCochera\TimeTracking\Application\StartBreak;
 use LaCochera\TimeTracking\Infrastructure\PdoAuditLog;
 use LaCochera\TimeTracking\Infrastructure\PdoCorrectionRepository;
@@ -244,6 +245,8 @@ final class Application
             $this->reviewTimeEntries(),
             new ExportTimeReport($this->users, $this->timeEntries, $this->clock),
             $this->correctionRequests(),
+            $this->timeEntries,
+            new SaveWeekEntry($this->timeEntries, $this->correctionRepository, $writer, $this->clock),
             $this->clock,
             $this->view,
             $this->forms,

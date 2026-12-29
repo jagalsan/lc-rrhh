@@ -22,8 +22,10 @@ use LaCochera\TimeTracking\Application\ExportTimeReport;
 use LaCochera\TimeTracking\Application\GetTimeSummary;
 use LaCochera\TimeTracking\Application\RegisterPastWorkday;
 use LaCochera\TimeTracking\Application\ReviewTimeEntries;
+use LaCochera\TimeTracking\Application\SaveWeekEntry;
 use LaCochera\TimeTracking\Application\StartBreak;
 use LaCochera\TimeTracking\Domain\EntryMode;
+use LaCochera\TimeTracking\Domain\TimeEntryQueries;
 use LaCochera\TimeTracking\Infrastructure\CsvTimeReportWriter;
 use LaCochera\TimeTracking\Infrastructure\PdfTimeReportWriter;
 
@@ -39,6 +41,8 @@ final class TimeController
         private readonly ReviewTimeEntries $review,
         private readonly ExportTimeReport $export,
         private readonly CorrectionRequests $corrections,
+        private readonly TimeEntryQueries $timeQueries,
+        private readonly SaveWeekEntry $saveWeekEntry,
         private readonly Clock $clock,
         private readonly View $view,
         private readonly FormResponder $forms,
@@ -95,6 +99,45 @@ final class TimeController
         }
 
         return $this->forms->success('Jornada enviada. Un admin la revisará.', '/time');
+    }
+
+    public function week(Request $request, User $user): Response
+    {
+        $week = $this->anchor($request)->startOfWeek();
+        $entries = $this->timeQueries->betweenDates([$user->id], $week, $week->endOfWeek());
+        $byDay = [];
+        foreach ($entries as $entry) {
+            $byDay[$entry->workDate->toString()][] = $entry;
+        }
+
+        return $this->view->render('time/week', [
+            'week' => $week,
+            'byDay' => $byDay,
+            'today' => LocalDate::of($this->clock->now()),
+            'now' => $this->clock->now(),
+        ], $user, 'Mi semana');
+    }
+
+    public function saveWeek(Request $request, User $user): Response
+    {
+        $backTo = '/time/week?date=' . $request->input('date');
+        try {
+            $this->saveWeekEntry->execute(
+                $user,
+                $request->inputInt('entry_id'),
+                LocalDate::fromString($request->input('date')),
+                $request->input('start'),
+                $request->input('end'),
+                max(0, (int) $request->input('break_minutes')),
+                EntryMode::tryFrom($request->input('mode')) ?? EntryMode::Office,
+                $request->input('incidence') === '1',
+                $request->input('reason'),
+            );
+        } catch (DomainException $error) {
+            return $this->forms->failure($request, $error, $backTo);
+        }
+
+        return $this->forms->success('Fichaje guardado.', $backTo);
     }
 
     public function record(Request $request, User $user): Response

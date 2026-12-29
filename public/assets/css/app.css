@@ -248,3 +248,14 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .notification__icon { color: var(--color-ink-soft); display: grid; place-items: center; }
 .notification__text { flex: 1; display: grid; }
 .notification__text small { color: #8a8a8a; }
+
+/* Small and ghost buttons, modal dialog */
+.button--small { padding: 0.3rem 0.7rem; font-size: var(--font-size-small); border-radius: 8px; }
+.button--ghost { background: var(--color-surface); color: var(--color-ink-soft); border-color: var(--color-border); }
+.button--ghost:hover { background: var(--color-surface-muted); border-color: var(--color-ink-soft); color: var(--color-ink-soft); }
+.modal { border: 1px solid var(--color-border); border-radius: 16px; padding: 1.25rem 1.5rem; width: min(26rem, calc(100vw - 2rem)); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25); }
+.modal::backdrop { background: rgba(0, 0, 0, 0.45); }
+.modal h2 { margin-top: 0; font-size: 1.1rem; }
+.modal fieldset { border: 1px solid var(--color-border); border-radius: 10px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+.modal legend { font-size: var(--font-size-small); font-weight: 600; color: var(--color-ink-soft); padding: 0 0.35rem; }
+.modal__actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }

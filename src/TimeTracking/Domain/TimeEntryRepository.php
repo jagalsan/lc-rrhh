@@ -18,7 +18,7 @@ interface TimeEntryRepository
 
     public function hasOpenEntry(int $userId): bool;
 
-    public function overlaps(int $userId, DateTimeImmutable $from, DateTimeImmutable $to): bool;
+    public function overlaps(int $userId, DateTimeImmutable $from, DateTimeImmutable $to, ?int $exceptEntryId = null): bool;
 
     public function add(TimeEntry $entry): TimeEntry;
 

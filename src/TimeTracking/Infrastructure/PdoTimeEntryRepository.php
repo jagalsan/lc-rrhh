@@ -45,13 +45,13 @@ final class PdoTimeEntryRepository implements TimeEntryRepository, TimeEntryQuer
         return $statement->fetchColumn() !== false;
     }
 
-    public function overlaps(int $userId, DateTimeImmutable $from, DateTimeImmutable $to): bool
+    public function overlaps(int $userId, DateTimeImmutable $from, DateTimeImmutable $to, ?int $exceptEntryId = null): bool
     {
         $statement = $this->pdo->prepare(
-            'SELECT 1 FROM time_entries WHERE user_id = ? AND status <> ? AND started_at < ?
+            'SELECT 1 FROM time_entries WHERE user_id = ? AND status <> ? AND id <> ? AND started_at < ?
                AND (ended_at IS NULL OR ended_at > ?) LIMIT 1'
         );
-        $statement->execute([$userId, EntryStatus::Rejected->value, DatabaseTime::toDatabase($to), DatabaseTime::toDatabase($from)]);
+        $statement->execute([$userId, EntryStatus::Rejected->value, $exceptEntryId ?? 0, DatabaseTime::toDatabase($to), DatabaseTime::toDatabase($from)]);
 
         return $statement->fetchColumn() !== false;
     }

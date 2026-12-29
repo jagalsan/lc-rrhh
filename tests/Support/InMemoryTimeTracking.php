@@ -47,11 +47,11 @@ final class InMemoryTimeTracking implements TimeEntryRepository, AuditLog, Trans
         }
     }
 
-    public function overlaps(int $userId, DateTimeImmutable $from, DateTimeImmutable $to): bool
+    public function overlaps(int $userId, DateTimeImmutable $from, DateTimeImmutable $to, ?int $exceptEntryId = null): bool
     {
         foreach ($this->entries as $entry) {
             $end = $entry->endedAt ?? $to->modify('+1 day');
-            if ($entry->userId === $userId && $entry->status !== EntryStatus::Rejected && $entry->startedAt < $to && $end > $from) {
+            if ($entry->userId === $userId && $entry->id !== $exceptEntryId && $entry->status !== EntryStatus::Rejected && $entry->startedAt < $to && $end > $from) {
                 return true;
             }
         }

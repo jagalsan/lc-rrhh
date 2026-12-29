@@ -125,6 +125,8 @@ final class Kernel
             Route::signedIn('POST', '/clock/break/start', $member, $time->startBreak(...)),
             Route::signedIn('POST', '/clock/break/end', $member, $time->endBreak(...)),
             Route::signedIn('GET', '/time', $member, $time->myTime(...)),
+            Route::signedIn('GET', '/time/week', $member, $time->week(...)),
+            Route::signedIn('POST', '/time/week', $member, $time->saveWeek(...)),
             Route::signedIn('GET', '/time/past', $member, $time->showPast(...)),
             Route::signedIn('POST', '/time/past', $member, $time->savePast(...)),
             Route::signedIn('GET', '/time/entry', $member, $time->entry(...)),
