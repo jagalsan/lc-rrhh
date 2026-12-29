@@ -27,6 +27,29 @@
 (function () {
     'use strict';
 
+    var sidebar = document.getElementById('sidebar');
+    if (!sidebar || !window.sessionStorage) {
+        return;
+    }
+
+    var KEY = 'lc-sidebar-scroll';
+    var saved = sessionStorage.getItem(KEY);
+    if (saved !== null) {
+        sidebar.scrollTop = parseInt(saved, 10) || 0;
+    }
+
+    var timer = null;
+    sidebar.addEventListener('scroll', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            sessionStorage.setItem(KEY, String(sidebar.scrollTop));
+        }, 80);
+    });
+}());
+
+(function () {
+    'use strict';
+
     var badges = document.querySelectorAll('[data-notif-count]');
     if (badges.length === 0) {
         return;
